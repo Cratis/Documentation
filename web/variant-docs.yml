@@ -297,7 +297,7 @@ products:
           # each other *inside* the Backend bucket rather than as a peer of it,
           # so this injects before bucketing and lets bucketing absorb the group.
           # C# lives in Arc's own toc; every mounted implementation (Kotlin and
-          # Java, TypeScript) is a labeled group inside this one.
+          # Java, TypeScript, Python, Elixir) is a labeled group inside this one.
           groupLabel: Other backend implementations
           injectMode: into-bucket
           targetBucket: Backend
