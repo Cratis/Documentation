@@ -466,7 +466,7 @@ export default defineConfig({
                     // The postbuild index adds product and area links for the
                     // sources actually present in this build.
                     description:
-                        'Cratis Platform brings together tools for event-sourced and CQRS applications, collaborative design, and agentic engineering. Chronicle is its event-sourcing database and processing runtime, with a first-class .NET SDK and clients for TypeScript, Kotlin/Java (JVM), Elixir, and Go, each with its own documented capabilities. A Python client is not yet published. Storage-provider implementations include MongoDB (default), PostgreSQL, SQL Server, and SQLite.',
+                        'Cratis Platform brings together tools for event-sourced and CQRS applications, collaborative design, and agentic engineering. Chronicle is its event-sourcing database and processing runtime, with a first-class .NET SDK and clients for TypeScript, Kotlin/Java (JVM), Elixir, and Go, each with its own documented capabilities. An experimental Python client is installed from GitHub with pip. Storage-provider implementations include MongoDB (default), PostgreSQL, SQL Server, and SQLite.',
                     details: [
                         '## About Cratis',
                         '',
