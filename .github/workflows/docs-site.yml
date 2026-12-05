@@ -677,6 +677,36 @@ jobs:
       - name: Build Arc React Storybook
         working-directory: Arc/Source/JavaScript
         run: |
+          # Arc.React's Storybook aliases each '@cratis/arc/<subpath>' it imports to the Arc
+          # sources. An import without its own alias falls through to a shorter one and
+          # resolves under '.../index.ts/<rest>', failing the build (today
+          # @cratis/arc/localization, /localization/catalog and /availability). Alias every
+          # subpath Arc.React imports, most specific first; a no-op once Arc's config lists them.
+          node --input-type=module - <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const file = 'Arc.React/.storybook/main.ts';
+          let text = fs.readFileSync(file, 'utf8');
+          const anchor = '            ...config.resolve.alias,\n';
+          const sources = fs.globSync('Arc.React/**/*.{ts,tsx}', { exclude: name => name === 'node_modules' || name === 'dist' });
+          const specifiers = new Set();
+          for (const source of sources) {
+              for (const match of fs.readFileSync(source, 'utf8').matchAll(/from '@cratis\/arc\/([^']+)'/g)) specifiers.add(match[1]);
+          }
+          const resolveTarget = subpath => [`${subpath}.ts`, `${subpath}.tsx`, `${subpath}/index.ts`]
+              .find(candidate => fs.existsSync(path.join('Arc', candidate)));
+          const missing = [...specifiers]
+              .filter(subpath => !text.includes(`'@cratis/arc/${subpath}'`) && resolveTarget(subpath))
+              .sort((a, b) => b.split('/').length - a.split('/').length || a.localeCompare(b));
+          if (missing.length > 0) {
+              if (!text.includes(anchor)) { console.error(`::error::${file} no longer has the alias block this step patches`); process.exit(1); }
+              const lines = missing.map(subpath => `            '@cratis/arc/${subpath}': resolve(__dirname, '../../Arc/${resolveTarget(subpath)}'),\n`);
+              fs.writeFileSync(file, text.replace(anchor, anchor + lines.join('')));
+              console.log(`Added Storybook aliases for: ${missing.join(', ')}`);
+          } else {
+              console.log('Arc.React Storybook already aliases every @cratis/arc subpath it imports');
+          }
+          EOF
           if [ -f yarn.lock ]; then
             yarn install --immutable
           else
