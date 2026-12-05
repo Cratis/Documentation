@@ -11,7 +11,7 @@ const checkoutAliases = new Map([
 // Explicit public source repositories. An arbitrary local folder must not
 // become an edit link to an invented or unrelated GitHub repository.
 const publicCheckouts = new Set([
-    '.github', 'GitHubLanding', 'Arc', 'Arc.Elixir', 'Arc.Go', 'Arc.Kotlin', 'Arc.TypeScript', 'Architecture', 'AuthProxy',
+    '.github', 'GitHubLanding', 'Arc', 'Arc.Elixir', 'Arc.Go', 'Arc.Kotlin', 'Arc.Python', 'Arc.TypeScript', 'Architecture', 'AuthProxy',
     'Chronicle', 'Chronicle.Elixir', 'Chronicle.Go', 'Chronicle.Kotlin', 'Chronicle.Mcp',
     'Chronicle.Python', 'Chronicle.TypeScript', 'Choreography', 'CLI', 'cli', 'Components',
     'Eventmodelers-Build-Kit-CSharp', 'Eventmodelers-Build-Kit-Kotlin',
@@ -34,6 +34,7 @@ function sourceUrl(action, sourcePath, reposRoot, docRepoRoot) {
         ['Arc', process.env.CRATIS_REPO_ARC],
         ['Arc.Kotlin', process.env.CRATIS_REPO_ARC_KOTLIN],
         ['Arc.TypeScript', process.env.CRATIS_REPO_ARC_TYPESCRIPT],
+        ['Arc.Python', process.env.CRATIS_REPO_ARC_PYTHON],
     ];
     const overridden = overrides.flatMap(([checkout, root]) => root
         ? [within(path.resolve(root), resolved)].filter(Boolean).map(segments => [checkout, ...segments])
