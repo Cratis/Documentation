@@ -219,7 +219,7 @@ products:
               args:
                 - Documentation/validate-client-snippets.py
               blockedOutput:
-                - "the client is not installed"
+                - "cannot import the client"
 
     publicDocsAudit:
       sharedTopicPatterns:
