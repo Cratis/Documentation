@@ -1,23 +1,42 @@
 ---
 title: Event sourcing in Python with Cratis Chronicle
-description: "The Cratis Chronicle Python package has no connect or append API and is not on PyPI. Find the source contribution path or choose another client."
+description: "Install the experimental Cratis Chronicle Python client from GitHub with pip, then connect, append events and build read models."
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
 
-Cratis Chronicle's Python package does not yet provide a client API for connecting, authenticating, or appending events. The source package, `cratis_chronicle`, exposes only `__version__`, so installing it does not let a Python application store events in Chronicle. If you need an application client now, compare the [.NET, TypeScript, Kotlin/Java, and Elixir clients](/chronicle-clients/) and their language-specific capabilities.
+`cratis-chronicle` is the Python client for Cratis Chronicle. It connects to a Chronicle kernel, registers event types, appends events and runs reactors, reducers and projections. It is not published to PyPI; install it with pip straight from GitHub. You need Python 3.10 or newer and Git.
 
-<Aside type="note" title="No Python package published">
-The [Python client repository](https://github.com/Cratis/Chronicle.Python) documents that `cratis-chronicle` is not published to PyPI. A source checkout can be installed for contribution with Python 3.10 or later, but it has no usable client API. Its generated-contract dependency comes from a pinned Chronicle release wheel, not PyPI. Follow the repository's contributor setup if you want to work on the client, or ask in [the community](/community/) about your application's needs.
+```sh
+python -m pip install "cratis-chronicle @ git+https://github.com/Cratis/Chronicle.Python@main"
+```
+
+To declare it as a dependency, add the same requirement to `pyproject.toml`:
+
+```toml
+[project]
+dependencies = [
+    "cratis-chronicle @ git+https://github.com/Cratis/Chronicle.Python@main",
+]
+```
+
+or to `requirements.txt`:
+
+```text
+cratis-chronicle @ git+https://github.com/Cratis/Chronicle.Python@main
+```
+
+Replace `main` with a commit SHA to pin a version. pip also builds the generated contracts, `cratis-chronicle-contracts`, from the Chronicle repository, so the install needs network access to GitHub.
+
+<Aside type="caution" title="Experimental">
+The Python client's API and coverage can change without notice. Check the [feature coverage](/chronicle/clients/python/feature-coverage/) before depending on a workflow.
 </Aside>
-
-Building your own integration is a different task from installing a client. Chronicle exposes gRPC contracts, but generated messages alone do not handle authentication, event registration, or the connection lifecycle. [Building a client](/chronicle/building-a-client/) explains that work. For an AI agent that needs to inspect or operate a running Chronicle, the [Chronicle MCP server](/chronicle-mcp/) provides a separate connection; it is not a Python application SDK.
 
 ## Where to go next
 
 <CardGrid>
-  <LinkCard title="Chronicle.Python on GitHub" description="Read the contribution setup and the first authenticated append milestone." href="https://github.com/Cratis/Chronicle.Python" />
-  <LinkCard title="Chronicle in your language" description="Choose another client and check its setup and supported workflows." href="/chronicle-clients/" />
-  <LinkCard title="Get started with Chronicle" description="Run Chronicle locally and build your first event-sourced feature." href="/chronicle/get-started/" />
-  <LinkCard title="Building a client" description="Implement the Chronicle gRPC contracts for a new language or runtime." href="/chronicle/building-a-client/" />
+  <LinkCard title="Get started in Python" description="Connect to a local kernel, declare an event and append it." href="/chronicle/clients/python/getting-started/" />
+  <LinkCard title="Feature coverage" description="See which Chronicle workflows the Python client supports." href="/chronicle/clients/python/feature-coverage/" />
+  <LinkCard title="Chronicle.Python on GitHub" description="Read the source, samples and contributor setup." href="https://github.com/Cratis/Chronicle.Python" />
+  <LinkCard title="Chronicle in your language" description="Compare the Python client with the other Chronicle clients." href="/chronicle-clients/" />
 </CardGrid>

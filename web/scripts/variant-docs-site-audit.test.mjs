@@ -51,7 +51,7 @@ test('the manifest audits site pages against the Arc backend axis, whose ratchet
     assert.ok(config.sitePages, 'variant-docs.yml must configure sitePages');
     assert.ok(config.sitePages.groups.length > 0);
     assert.ok(config.sitePages.groups.every((group) => group.scope === 'arc/backend'));
-    assert.deepEqual(arcBackend.ratchetLanguages.map((language) => language.name).sort(), ['csharp', 'java', 'kotlin']);
+    assert.deepEqual(arcBackend.ratchetLanguages.map((language) => language.name).sort(), ['csharp', 'java', 'kotlin', 'python']);
     assert.ok(config.sitePages.exemptFences.every((entry) => entry.reason));
     assert.ok(config.sitePages.exclude.every((entry) => entry.reason));
 });

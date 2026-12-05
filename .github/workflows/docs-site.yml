@@ -157,6 +157,18 @@ jobs:
           filter: blob:none
           path: Chronicle.TypeScript
 
+      - name: Checkout Chronicle.Python client docs
+        uses: actions/checkout@v4
+        with:
+          repository: Cratis/Chronicle.Python
+          ref: main
+          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+          # Full commit history without file contents, so `git log -- <file>` can date synced pages.
+          fetch-depth: 0
+          filter: blob:none
+          path: Chronicle.Python
+
       - name: Checkout Chronicle.Mcp
         uses: actions/checkout@v4
         with:
@@ -204,6 +216,18 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           path: Arc.TypeScript
+
+      - name: Checkout Arc.Python
+        uses: actions/checkout@v4
+        with:
+          repository: Cratis/Arc.Python
+          ref: main
+          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+          # Full commit history without file contents, so `git log -- <file>` can date synced pages.
+          fetch-depth: 0
+          filter: blob:none
+          path: Arc.Python
 
       - name: Checkout Arc.Elixir
         uses: actions/checkout@v4
@@ -546,7 +570,7 @@ jobs:
           path: ~/.npm
           key: docs-npm-v1-${{ runner.os }}-${{ hashFiles('Documentation/web/package.json') }}
 
-      # JDK, Gradle, Elixir, and the Chronicle/Arc TypeScript installs exist only for the
+      # JDK, Gradle, Elixir, the Chronicle Python client and the Chronicle/Arc TypeScript installs exist only for the
       # variant-docs snippet validators, so they are skipped when the checks do not run.
       - name: Setup JDK
         if: steps.plan.outputs.checks == 'true'
@@ -595,6 +619,16 @@ jobs:
           yarn install --immutable
           yarn build
 
+      # The Arc for Python snippet validator imports and runs each snippet against the
+      # packages in Arc.Python/.venv; without them it reports blocked under CI.
+      - name: Install Arc for Python
+        if: steps.plan.outputs.checks == 'true'
+        working-directory: Arc.Python
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet --upgrade pip
+          .venv/bin/python -m pip install --quiet -e "Source/arc[server]" -e Source/arc_mongodb -e Source/arc_chronicle sqlalchemy
+
       - name: Install Chronicle Elixir dependencies
         if: steps.plan.outputs.checks == 'true'
         working-directory: Chronicle.Elixir/Source/chronicle
@@ -602,6 +636,19 @@ jobs:
           mix local.hex --force
           mix local.rebar --force
           mix deps.get
+
+      # The Chronicle Python snippet validator imports the installed client, so the
+      # validator's python3 must be the interpreter it is installed into.
+      - name: Setup Python
+        if: steps.plan.outputs.checks == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the Chronicle Python client
+        if: steps.plan.outputs.checks == 'true'
+        working-directory: Chronicle.Python
+        run: python3 -m pip install -e ".[dev]"
 
       - name: Restore Components Yarn cache
         if: hashFiles('Components/yarn.lock') != ''
@@ -630,6 +677,36 @@ jobs:
       - name: Build Arc React Storybook
         working-directory: Arc/Source/JavaScript
         run: |
+          # Arc.React's Storybook aliases each '@cratis/arc/<subpath>' it imports to the Arc
+          # sources. An import without its own alias falls through to a shorter one and
+          # resolves under '.../index.ts/<rest>', failing the build (today
+          # @cratis/arc/localization, /localization/catalog and /availability). Alias every
+          # subpath Arc.React imports, most specific first; a no-op once Arc's config lists them.
+          node --input-type=module - <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const file = 'Arc.React/.storybook/main.ts';
+          let text = fs.readFileSync(file, 'utf8');
+          const anchor = '            ...config.resolve.alias,\n';
+          const sources = fs.globSync('Arc.React/**/*.{ts,tsx}', { exclude: name => name === 'node_modules' || name === 'dist' });
+          const specifiers = new Set();
+          for (const source of sources) {
+              for (const match of fs.readFileSync(source, 'utf8').matchAll(/from '@cratis\/arc\/([^']+)'/g)) specifiers.add(match[1]);
+          }
+          const resolveTarget = subpath => [`${subpath}.ts`, `${subpath}.tsx`, `${subpath}/index.ts`]
+              .find(candidate => fs.existsSync(path.join('Arc', candidate)));
+          const missing = [...specifiers]
+              .filter(subpath => !text.includes(`'@cratis/arc/${subpath}'`) && resolveTarget(subpath))
+              .sort((a, b) => b.split('/').length - a.split('/').length || a.localeCompare(b));
+          if (missing.length > 0) {
+              if (!text.includes(anchor)) { console.error(`::error::${file} no longer has the alias block this step patches`); process.exit(1); }
+              const lines = missing.map(subpath => `            '@cratis/arc/${subpath}': resolve(__dirname, '../../Arc/${resolveTarget(subpath)}'),\n`);
+              fs.writeFileSync(file, text.replace(anchor, anchor + lines.join('')));
+              console.log(`Added Storybook aliases for: ${missing.join(', ')}`);
+          } else {
+              console.log('Arc.React Storybook already aliases every @cratis/arc subpath it imports');
+          }
+          EOF
           if [ -f yarn.lock ]; then
             yarn install --immutable
           else
