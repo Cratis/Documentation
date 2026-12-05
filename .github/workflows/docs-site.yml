@@ -615,7 +615,7 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet --upgrade pip
-          .venv/bin/python -m pip install --quiet -e "Source/arc[server]" -e Source/arc_mongodb -e Source/arc_chronicle sqlalchemy
+          .venv/bin/python -m pip install --quiet -e "Source/arc[server]" -e Source/arc_mongodb -e Source/arc_chronicle "sqlalchemy[asyncio]"
 
       - name: Install Chronicle Elixir dependencies
         if: steps.plan.outputs.checks == 'true'
