@@ -142,7 +142,7 @@ When local toolchains are missing, report that explicitly and rely on the client
 - Java requires Gradle / JDK.
 - Elixir requires Mix / Erlang / Elixir.
 - TypeScript requires Node/Yarn dependencies.
-- Python requires the Chronicle.Python client installed (`python3 -m pip install -e .`).
+- Python requires the Chronicle.Python client installed with its `dev` extra (`python3 -m pip install -e ".[dev]"`).
 - C# requires the Chronicle .NET SDK project to build.
 
 Then run the aggregate check and site build from `Documentation/web`:
