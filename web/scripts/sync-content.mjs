@@ -111,14 +111,14 @@ export const PRODUCTS = [
             path.join(docRepoRoot, 'Components', 'Documentation')),
         buckets: [
             { label: 'Start here', sections: ['Getting started', 'Tutorial', 'Choosing a component'] },
-            { label: 'Design and styling', sections: ['Why Components', 'UI foundation', 'Coming from PrimeReact', 'Styling'] },
+            { label: 'Design and styling', sections: ['Why Components', 'UI foundation', 'Coming from PrimeReact', 'Styling', 'Localization'] },
             // The Components toc owns the group; adding or renaming a recipe there needs no change here.
             { label: 'Recipes', sections: ['Recipes'] },
             {
                 label: 'Component library',
                 sections: [
                     'Storybook', 'Canvas', 'Chat', 'CommandDialog', 'CommandForm', 'CommandStepper', 'StepperCommandDialog', 'DataPage',
-                    'DataTables', 'Dialogs', 'ConfigurationEditor', 'Filter', 'Dropdown', 'IconPicker', 'MarkdownEditor', 'Display', 'Notifications', 'Toolbar', 'ObjectNavigationalBar',
+                    'DataTables', 'Dialogs', 'ConfigurationEditor', 'Filter', 'Dropdown', 'IconPicker', 'MarkdownEditor', 'Display', 'Notifications', 'Toolbar', 'FloatingToolbar', 'Menu', 'ObjectNavigationalBar',
                     'ObjectContentEditor', 'PivotViewer', 'SchemaEditor', 'TimeMachine', 'Common', 'ComponentPicker',
                 ],
             },
