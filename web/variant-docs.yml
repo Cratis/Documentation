@@ -406,9 +406,10 @@ products:
                 - "BLOCKED: could not validate the TypeScript snippets"
 
           # Arc for Python runs on ASGI (Starlette) with Pydantic models and follows
-          # the language-neutral Arc HTTP contract. Its validator compiles every
-          # snippet with Python's own parser and checks the one-fence shape; it needs
-          # no installed packages.
+          # the language-neutral Arc HTTP contract. Its validator checks the one-fence
+          # shape and id coverage, then imports and runs every snippet against the
+          # packages in Arc.Python/.venv (docs-site.yml installs them); under CI without
+          # them it exits 2 and prints the blocked marker below.
           python:
             label: Python
             snippets:

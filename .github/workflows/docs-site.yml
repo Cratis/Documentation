@@ -607,6 +607,16 @@ jobs:
           yarn install --immutable
           yarn build
 
+      # The Arc for Python snippet validator imports and runs each snippet against the
+      # packages in Arc.Python/.venv; without them it reports blocked under CI.
+      - name: Install Arc for Python
+        if: steps.plan.outputs.checks == 'true'
+        working-directory: Arc.Python
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet --upgrade pip
+          .venv/bin/python -m pip install --quiet -e "Source/arc[server]" -e Source/arc_mongodb -e Source/arc_chronicle sqlalchemy
+
       - name: Install Chronicle Elixir dependencies
         if: steps.plan.outputs.checks == 'true'
         working-directory: Chronicle.Elixir/Source/chronicle
