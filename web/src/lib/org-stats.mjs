@@ -38,6 +38,7 @@ const repositories = {
     'chronicle/clients/kotlin': 'Chronicle.Kotlin', 'chronicle/clients/elixir': 'Chronicle.Elixir',
     'fundamentals/go': 'Fundamentals.Go', 'chronicle/go': 'Chronicle.Go', 'arc/go': 'Arc.Go',
     'arc/backend/kotlin': 'Arc.Kotlin', 'arc/backend/typescript': 'Arc.TypeScript',
+    'arc/backend/python': 'Arc.Python',
     specifications: 'Specifications', screenplay: 'Screenplay',
     'screenplay/ecosystem-examples/critter-stack': 'Screenplay.CritterStack',
     prologue: 'Prologue', cli: 'cli', ai: 'AI', authproxy: 'AuthProxy', identity: 'Identity',

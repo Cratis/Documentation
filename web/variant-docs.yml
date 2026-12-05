@@ -310,6 +310,8 @@ products:
           - name: kotlin
             aliases: [kt, kts]
           - name: java
+          - name: python
+            aliases: [py]
 
         # Every backend here is expected to answer every shared snippet, so a
         # missing one is an oversight worth hearing about rather than a language
@@ -402,6 +404,32 @@ products:
                 - Documentation/validate-client-snippets.py
               blockedOutput:
                 - "BLOCKED: could not validate the TypeScript snippets"
+
+          # Arc for Python runs on ASGI (Starlette) with Pydantic models and follows
+          # the language-neutral Arc HTTP contract. Its validator compiles every
+          # snippet with Python's own parser and checks the one-fence shape; it needs
+          # no installed packages.
+          python:
+            label: Python
+            snippets:
+              paths:
+                - ../../Arc.Python/Documentation/client-snippets
+                - ../Arc.Python/Documentation/client-snippets
+            publicDocs:
+              key: python
+              label: Python
+              paths:
+                - ../../Arc.Python/Documentation
+                - ../Arc.Python/Documentation
+            validator:
+              cwd:
+                - ../../Arc.Python
+                - ../Arc.Python
+              command: python3
+              args:
+                - Documentation/validate-client-snippets.py
+              blockedOutput:
+                - "BLOCKED: could not validate the Python snippets"
 
           # Arc for Elixir is Chronicle-only. It mounts its
           # own docs and contributes no shared snippets yet, so shared pages show

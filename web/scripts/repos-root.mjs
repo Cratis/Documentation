@@ -47,6 +47,7 @@ export function resolveRepoCandidate(webRoot, candidate, env = process.env) {
         Arc: 'CRATIS_REPO_ARC',
         'Arc.Elixir': 'CRATIS_REPO_ARC_ELIXIR',
         'Arc.Kotlin': 'CRATIS_REPO_ARC_KOTLIN',
+        'Arc.Python': 'CRATIS_REPO_ARC_PYTHON',
         'Arc.TypeScript': 'CRATIS_REPO_ARC_TYPESCRIPT',
     };
     const override = env[overrides[repository]];

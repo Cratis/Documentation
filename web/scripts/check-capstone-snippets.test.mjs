@@ -75,6 +75,7 @@ for (const [backend, repository, folder, option] of [
     ['Kotlin', 'Arc.Kotlin', 'client-snippets', 'arcKotlinRoot'],
     ['Java', 'Arc.Kotlin', 'client-snippets-java', 'arcKotlinRoot'],
     ['TypeScript', 'Arc.TypeScript', 'client-snippets', 'arcTypeScriptRoot'],
+    ['Python', 'Arc.Python', 'client-snippets', 'arcPythonRoot'],
 ]) {
     test(`a missing ${backend} capstone snippet fails instead of dropping its tab`, async t => {
         for (const name of snippetNames) {
