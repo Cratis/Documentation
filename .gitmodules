@@ -40,3 +40,6 @@
 [submodule "Choreography"]
 	path = Choreography
 	url = https://github.com/Cratis/Choreography
+[submodule "Chronicle.Python"]
+	path = Chronicle.Python
+	url = https://github.com/Cratis/Chronicle.Python

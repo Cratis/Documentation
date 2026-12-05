@@ -1,6 +1,6 @@
 ---
 name: chronicle-client-docs
-description: Use this skill whenever adding, changing, reviewing, or validating Chronicle documentation that shows client SDK code across C#, Java, Kotlin, Elixir, TypeScript, or future Chronicle clients. Trigger on Chronicle client snippets, language tabs, <ChronicleClientTabs>, multi-client examples, client-specific docs ownership, or adding another Chronicle client to the shared docs.
+description: Use this skill whenever adding, changing, reviewing, or validating Chronicle documentation that shows client SDK code across C#, Java, Kotlin, Elixir, TypeScript, Python, or future Chronicle clients. Trigger on Chronicle client snippets, language tabs, <ChronicleClientTabs>, multi-client examples, client-specific docs ownership, or adding another Chronicle client to the shared docs.
 ---
 
 # Chronicle Client Documentation
@@ -17,10 +17,12 @@ Use this workflow when editing any Chronicle page that shows client SDK code.
 - Java snippets live in `Chronicle.Kotlin/Documentation/client-snippets-java/**`; the JVM client repo owns both Java and Kotlin examples.
 - Elixir snippets live in `Chronicle.Elixir/Documentation/client-snippets/**`.
 - TypeScript snippets live in `Chronicle.TypeScript/Documentation/client-snippets/**`.
+- Python snippets live in `Chronicle.Python/Documentation/client-snippets/**`.
 - .NET-specific public client pages live in `Chronicle/Documentation/clients/dotnet/**` and render under `/chronicle/clients/dotnet/**`.
 - Kotlin-specific public client pages live in `Chronicle.Kotlin/Documentation/**` and render under `/chronicle/clients/kotlin/**`.
 - Elixir-specific public client pages live in `Chronicle.Elixir/Documentation/**` and render under `/chronicle/clients/elixir/**`.
 - TypeScript-specific public client pages live in `Chronicle.TypeScript/Documentation/**` and render under `/chronicle/clients/typescript/**`.
+- Python-specific public client pages live in `Chronicle.Python/Documentation/**` and render under `/chronicle/clients/python/**`.
 - Generated site files under `Documentation/web/src/content/docs/chronicle/**` are not source files. Do not edit them.
 
 The shared Chronicle page decides where an example appears. The client repo decides what code appears for that language.
@@ -66,6 +68,7 @@ If a shared page still has direct C# fences, treat it as migration debt. Do not 
    Chronicle.Kotlin/Documentation/client-snippets/events/appending/example.md
    Chronicle.Elixir/Documentation/client-snippets/events/appending/example.md
    Chronicle.TypeScript/Documentation/client-snippets/events/appending/example.md
+   Chronicle.Python/Documentation/client-snippets/events/appending/example.md
    ```
 
 4. Put exactly the code the reader should see in each snippet file, usually as one fenced code block.
@@ -109,6 +112,7 @@ Those pages still belong to the client repo:
 - `Chronicle.Kotlin/Documentation/**` renders under `/chronicle/clients/kotlin/**`.
 - `Chronicle.Elixir/Documentation/**` renders under `/chronicle/clients/elixir/**`.
 - `Chronicle.TypeScript/Documentation/**` renders under `/chronicle/clients/typescript/**`.
+- `Chronicle.Python/Documentation/**` renders under `/chronicle/clients/python/**`.
 
 The sync skips `Documentation/client-snippets/**`, so snippet files never become public pages.
 
@@ -138,6 +142,7 @@ When local toolchains are missing, report that explicitly and rely on the client
 - Java requires Gradle / JDK.
 - Elixir requires Mix / Erlang / Elixir.
 - TypeScript requires Node/Yarn dependencies.
+- Python requires the Chronicle.Python client installed (`python3 -m pip install -e .`).
 - C# requires the Chronicle .NET SDK project to build.
 
 Then run the aggregate check and site build from `Documentation/web`:

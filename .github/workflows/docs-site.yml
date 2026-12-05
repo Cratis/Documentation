@@ -157,6 +157,18 @@ jobs:
           filter: blob:none
           path: Chronicle.TypeScript
 
+      - name: Checkout Chronicle.Python client docs
+        uses: actions/checkout@v4
+        with:
+          repository: Cratis/Chronicle.Python
+          ref: main
+          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+          # Full commit history without file contents, so `git log -- <file>` can date synced pages.
+          fetch-depth: 0
+          filter: blob:none
+          path: Chronicle.Python
+
       - name: Checkout Chronicle.Mcp
         uses: actions/checkout@v4
         with:
@@ -546,7 +558,7 @@ jobs:
           path: ~/.npm
           key: docs-npm-v1-${{ runner.os }}-${{ hashFiles('Documentation/web/package.json') }}
 
-      # JDK, Gradle, Elixir, and the Chronicle/Arc TypeScript installs exist only for the
+      # JDK, Gradle, Elixir, the Chronicle Python client and the Chronicle/Arc TypeScript installs exist only for the
       # variant-docs snippet validators, so they are skipped when the checks do not run.
       - name: Setup JDK
         if: steps.plan.outputs.checks == 'true'
@@ -602,6 +614,19 @@ jobs:
           mix local.hex --force
           mix local.rebar --force
           mix deps.get
+
+      # The Chronicle Python snippet validator imports the installed client, so the
+      # validator's python3 must be the interpreter it is installed into.
+      - name: Setup Python
+        if: steps.plan.outputs.checks == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the Chronicle Python client
+        if: steps.plan.outputs.checks == 'true'
+        working-directory: Chronicle.Python
+        run: python3 -m pip install -e .
 
       - name: Restore Components Yarn cache
         if: hashFiles('Components/yarn.lock') != ''

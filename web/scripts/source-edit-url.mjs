@@ -13,7 +13,7 @@ const checkoutAliases = new Map([
 const publicCheckouts = new Set([
     '.github', 'GitHubLanding', 'Arc', 'Arc.Elixir', 'Arc.Go', 'Arc.Kotlin', 'Arc.TypeScript', 'Architecture', 'AuthProxy',
     'Chronicle', 'Chronicle.Elixir', 'Chronicle.Go', 'Chronicle.Kotlin', 'Chronicle.Mcp',
-    'Chronicle.TypeScript', 'Choreography', 'CLI', 'cli', 'Components',
+    'Chronicle.Python', 'Chronicle.TypeScript', 'Choreography', 'CLI', 'cli', 'Components',
     'Eventmodelers-Build-Kit-CSharp', 'Eventmodelers-Build-Kit-Kotlin',
     'Eventmodelers-Build-Kit-Java', 'Fundamentals', 'Fundamentals.Go', 'Identity', 'Prologue', 'Prompter',
     'Screenplay', 'Screenplay.CritterStack', 'Screenplay.Generation',

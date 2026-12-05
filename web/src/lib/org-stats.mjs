@@ -36,6 +36,7 @@ const repositories = {
     chronicle: 'Chronicle', arc: 'Arc', components: 'Components', fundamentals: 'Fundamentals',
     'chronicle/clients/dotnet': 'Chronicle', 'chronicle/clients/typescript': 'Chronicle.TypeScript',
     'chronicle/clients/kotlin': 'Chronicle.Kotlin', 'chronicle/clients/elixir': 'Chronicle.Elixir',
+    'chronicle/clients/python': 'Chronicle.Python',
     'fundamentals/go': 'Fundamentals.Go', 'chronicle/go': 'Chronicle.Go', 'arc/go': 'Arc.Go',
     'arc/backend/kotlin': 'Arc.Kotlin', 'arc/backend/typescript': 'Arc.TypeScript',
     specifications: 'Specifications', screenplay: 'Screenplay',

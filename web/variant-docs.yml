@@ -63,6 +63,8 @@ products:
             aliases: [ex, exs]
           - name: typescript
             aliases: [ts, tsx]
+          - name: python
+            aliases: [py]
 
         sharedTopics:
           - label: Get started
@@ -196,6 +198,29 @@ products:
               args:
                 - Documentation/validate-client-snippets.py
 
+          python:
+            label: Python
+            snippets:
+              paths:
+                - ../../Chronicle.Python/Documentation/client-snippets
+                - ../Chronicle.Python/Documentation/client-snippets
+              legacyBaseline: 0
+            publicDocs:
+              key: python
+              label: Python client
+              paths:
+                - ../../Chronicle.Python/Documentation
+                - ../Chronicle.Python/Documentation
+            validator:
+              cwd:
+                - ../../Chronicle.Python
+                - ../Chronicle.Python
+              command: python3
+              args:
+                - Documentation/validate-client-snippets.py
+              blockedOutput:
+                - "the client is not installed"
+
     publicDocsAudit:
       sharedTopicPatterns:
         - concepts/**
@@ -267,6 +292,7 @@ products:
         kotlin: 15
         elixir: 0
         typescript: 0
+        python: 0
 
   arc:
     sharedDocs:
