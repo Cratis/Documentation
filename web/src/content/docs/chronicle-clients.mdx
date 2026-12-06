@@ -1,6 +1,6 @@
 ---
 title: Cratis Chronicle clients by language
-description: Choose a Cratis Chronicle client for .NET, TypeScript, Kotlin, Java, Elixir or Go, with package setup, client limits and links to language guides.
+description: Choose a Cratis Chronicle client for .NET, TypeScript, Kotlin, Java, Elixir, Go or Python, with package setup, client limits and links to language guides.
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
@@ -99,16 +99,18 @@ go get github.com/cratis/chronicle.go@v0.16.0
 - [Go client docs](/chronicle/go/)
 - [Chronicle.Go on GitHub](https://github.com/Cratis/Chronicle.Go)
 
-## Event sourcing for Python — coming soon
+## Event sourcing for Python
 
-A Python client for Chronicle is in development. It is not yet published to PyPI, so there is nothing to install yet — follow the repository for progress.
+`cratis-chronicle` is an experimental, async-first Python client (Python 3.10 or newer). It connects with OAuth client credentials and reconnects, registers dataclass events, appends and reads the event log, and supports concurrency scopes, constraints, reducers, declarative projections, reactors and read models by key. It is not on PyPI and its API can change; install it from GitHub and pin a commit:
 
-- [Event sourcing in Python](/event-sourcing/python/) — the coming-soon landing page
+```bash
+python -m pip install "cratis-chronicle @ git+https://github.com/Cratis/Chronicle.Python@main"
+```
+
+Not yet covered: passive reducers, model-bound projections, read model watching, compliance (PII) and encryption, aggregates and transactions, jobs, webhooks, observer management and OpenTelemetry. The [feature coverage table](https://github.com/Cratis/Chronicle.Python/blob/main/Documentation/feature-coverage.md) tracks the gaps.
+
+- [Event sourcing in Python](/event-sourcing/python/) — the dedicated landing page
 - [Chronicle.Python on GitHub](https://github.com/Cratis/Chronicle.Python)
-
-<Aside type="note" title="No Python package published">
-APIs will change, and no package has been published. Watch the repository or ask in [the community](/community/) if it matters to your project.
-</Aside>
 
 ## Any language, one contract
 
