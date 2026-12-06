@@ -86,7 +86,7 @@ Start with [Chronicle getting started](/chronicle/get-started/) and [Chronicle a
 
 ## Which languages can talk to Chronicle?
 
-Chronicle is an event-sourcing database with a language-agnostic gRPC/protobuf boundary. Clients include TypeScript (`@cratis/chronicle` on npm), Kotlin/Java (`io.cratis:chronicle` on Maven Central, including a Spring Boot starter), Elixir (`cratis_chronicle` on Hex), and .NET (`Cratis.Chronicle` on NuGet), plus a Go client (`github.com/cratis/chronicle.go`, v0.x, without observers and projections yet). A Python client is not yet published. Any language can implement the gRPC contracts directly.
+Chronicle is an event-sourcing database with a language-agnostic gRPC/protobuf boundary. Clients include TypeScript (`@cratis/chronicle` on npm), Kotlin/Java (`io.cratis:chronicle` on Maven Central, including a Spring Boot starter), Elixir (`cratis_chronicle` on Hex), and .NET (`Cratis.Chronicle` on NuGet), plus a Go client (`github.com/cratis/chronicle.go`, v0.x, without observers and projections yet). An experimental Python client (`cratis-chronicle`, installed from GitHub, not on PyPI) connects, appends and reads events, and supports reducers, projections and reactors. Any language can implement the gRPC contracts directly.
 
 See [Chronicle in your language](/chronicle-clients/) and the [client SDK docs](/chronicle/clients/).
 
