@@ -31,7 +31,7 @@ An instrumentation scope identifies a library. It is distinct from the resource 
 | Chronicle Kotlin / Java | `io.cratis.chronicle` | The JVM client provides tracing, using host-supplied OpenTelemetry. Kotlin 7.13.0 does not provide the same built-in metric inventory as the .NET client. A `Cratis.*` subscription does not cover this scope. |
 | Chronicle Elixir | `Cratis.Chronicle.Client` for OTel spans | Elixir 3.25.0 emits native `:telemetry` events, not built-in OTel metric instruments. The host supplies the OpenTelemetry SDK and exporter. |
 | Chronicle Go | No built-in OTel scope in 0.18.0 | Application-level gRPC instrumentation is separate from Chronicle instrumentation. |
-| Chronicle Python | No built-in OTel scope established | The client is experimental and does not yet cover OpenTelemetry; do not assume telemetry parity with released clients. |
+| Chronicle Python | No built-in OTel scope established | The client does not yet cover OpenTelemetry; do not assume telemetry parity with the other clients. |
 
 Dapr telemetry is unreleased work. Do not configure a released adapter on the assumption that planned spans and meters are already available. Wolverine has its own instrumentation scope, `Cratis.Chronicle.Wolverine`; check its package's instrumentation and release status before subscribing.
 
