@@ -1,14 +1,14 @@
 ---
 title: Event sourcing in Python with Cratis Chronicle
-description: "Record events in Cratis Chronicle from Python with the experimental async client. Install from GitHub, append an event and check what is not covered yet."
+description: "Record events in Cratis Chronicle from Python with the async client. Install from GitHub, append an event and check what is not covered yet."
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
 
-Cratis Chronicle has an experimental Python client, `cratis-chronicle`. It is async-first: you describe events as dataclasses, append them to Chronicle's event log, and let reducers, projections and reactors build read models and side effects from them. The [.NET, TypeScript, Kotlin/Java, Elixir and Go clients](/chronicle-clients/) have their own APIs and setup.
+Cratis Chronicle has a Python client, `cratis-chronicle`. It is async-first: you describe events as dataclasses, append them to Chronicle's event log, and let reducers, projections and reactors build read models and side effects from them. The [.NET, TypeScript, Kotlin/Java, Elixir and Go clients](/chronicle-clients/) have their own APIs and setup.
 
-<Aside type="caution" title="Experimental, and not on PyPI">
-The API can change without notice, and `cratis-chronicle` is not published to PyPI. Install it from the [Chronicle.Python repository](https://github.com/Cratis/Chronicle.Python) and pin a commit. Its generated gRPC contracts follow Chronicle's `main` branch, and so the newest kernel.
+<Aside type="note" title="Not on PyPI">
+`cratis-chronicle` is not published to PyPI. Install it from the [Chronicle.Python repository](https://github.com/Cratis/Chronicle.Python) and pin a commit. Its generated gRPC contracts follow Chronicle's `main` branch, and so the newest kernel.
 </Aside>
 
 ## What works today, and what does not
