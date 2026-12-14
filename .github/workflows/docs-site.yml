@@ -637,14 +637,32 @@ jobs:
           fi
           yarn workspace @cratis/arc.react exec storybook build -o ../../../../Documentation/web/public/storybook-arc
 
-      - name: Setup .NET
+      # The source repositories track their own `main`, so their global.json SDK pins move
+      # without any change here (11.0.100 -> 11.0.101 broke every publish: rollForward
+      # never moves to a lower patch than the one requested). Install exactly what each
+      # checked-out repository asks for instead of hard-coding a version.
+      - name: Setup .NET (runtime and DocFX, plus current 11.0 patch)
         uses: actions/setup-dotnet@v4
         with:
-          # Chronicle, Arc, Fundamentals and Documentation pin 11.0.100.
           # .NET 10 stays for the DocFX runtime and multi-targeted API libraries.
           dotnet-version: |
             10.0.x
-            11.0.100
+            11.0.x
+
+      - name: Setup .NET SDK pinned by Chronicle
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Chronicle/global.json
+
+      - name: Setup .NET SDK pinned by Arc
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Arc/global.json
+
+      - name: Setup .NET SDK pinned by Fundamentals
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Fundamentals/global.json
 
       - name: Install DocFX
         run: dotnet tool install -g docfx || dotnet tool update -g docfx
