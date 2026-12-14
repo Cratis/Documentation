@@ -802,7 +802,9 @@ jobs:
         working-directory: Documentation/web
         env:
           SEO_LINT_ENFORCE: ${{ github.event_name == 'pull_request' && '1' || '' }}
-          SEO_STRICT_DESCRIPTIONS: '1'
+          # Description length/duplicates are not strict here: most pages are synced from
+          # source repositories' main, so their SEO metadata is outside this repository's
+          # control and must never block publishing. They stay warnings in the log.
         run: npm run sync && npm run lint:docs && npm run lint:seo
 
       - name: Check variant docs (product and site pages)
