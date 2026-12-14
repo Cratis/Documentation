@@ -211,13 +211,8 @@ products:
               paths:
                 - ../../Chronicle.Python/Documentation
                 - ../Chronicle.Python/Documentation
-            validator:
-              cwd:
-                - ../../Chronicle.Python
-                - ../Chronicle.Python
-              command: python3
-              args:
-                - Documentation/validate-client-snippets.py
+            # No validator here: it imports the installed client, and the Chronicle.Python
+            # repository runs it against its own checkout in its own CI.
 
     publicDocsAudit:
       sharedTopicPatterns:
@@ -287,7 +282,12 @@ products:
         #   - patterns.md: documents the Kotlin behavior-patterns client (getPatternsAt and
         #     the facet-set query). The shared Chronicle docs have no behavior-patterns
         #     page or multi-client snippet coverage for it.
-        kotlin: 15
+        #   - rehearsals.md: documents the Kotlin/Java client API for registering
+        #     rehearsals and working in leased branches. The shared Chronicle
+        #     rehearsals page covers how the kernel keeps them apart, not this client API.
+        #   - scheduled-appends.md: documents the Kotlin/Java scheduled-append client API;
+        #     the shared pages carry no multi-client snippet coverage for it yet.
+        kotlin: 16
         elixir: 0
         typescript: 0
 
@@ -453,13 +453,8 @@ products:
               paths:
                 - ../../Arc.Python/Documentation
                 - ../Arc.Python/Documentation
-            validator:
-              cwd:
-                - ../../Arc.Python
-                - ../Arc.Python
-              command: python3
-              args:
-                - Documentation/validate-client-snippets.py
+            # No validator here: it executes snippets against the installed Arc packages, and the
+            # Arc.Python repository runs it (with `--strict`) in its own CI.
 
 # Site-authored pages under web/src/content/docs.
 #
