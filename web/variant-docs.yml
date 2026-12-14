@@ -63,6 +63,8 @@ products:
             aliases: [ex, exs]
           - name: typescript
             aliases: [ts, tsx]
+          - name: python
+            aliases: [py]
 
         sharedTopics:
           - label: Get started
@@ -196,6 +198,22 @@ products:
               args:
                 - Documentation/validate-client-snippets.py
 
+          python:
+            label: Python
+            snippets:
+              paths:
+                - ../../Chronicle.Python/Documentation/client-snippets
+                - ../Chronicle.Python/Documentation/client-snippets
+              legacyBaseline: 0
+            publicDocs:
+              key: python
+              label: Python client
+              paths:
+                - ../../Chronicle.Python/Documentation
+                - ../Chronicle.Python/Documentation
+            # No validator here: it imports the installed client, and the Chronicle.Python
+            # repository runs it against its own checkout in its own CI.
+
     publicDocsAudit:
       sharedTopicPatterns:
         - concepts/**
@@ -264,7 +282,12 @@ products:
         #   - patterns.md: documents the Kotlin behavior-patterns client (getPatternsAt and
         #     the facet-set query). The shared Chronicle docs have no behavior-patterns
         #     page or multi-client snippet coverage for it.
-        kotlin: 15
+        #   - rehearsals.md: documents the Kotlin/Java client API for registering
+        #     rehearsals and working in leased branches. The shared Chronicle
+        #     rehearsals page covers how the kernel keeps them apart, not this client API.
+        #   - scheduled-appends.md: documents the Kotlin/Java scheduled-append client API;
+        #     the shared pages carry no multi-client snippet coverage for it yet.
+        kotlin: 17
         elixir: 0
         typescript: 0
 
@@ -295,10 +318,11 @@ products:
         sidebar:
           # Unlike Chronicle's client SDKs, the backend languages belong beside
           # each other *inside* the Backend bucket rather than as a peer of it,
-          # so this injects before bucketing and lets bucketing absorb the group.
-          # C# lives in Arc's own toc; every mounted implementation (Kotlin and
-          # Java, TypeScript) is a labeled group inside this one.
-          groupLabel: Other backend implementations
+          # so this injects before bucketing and lets bucketing absorb the groups.
+          # C# lives in Arc's own toc; `hoist` drops the wrapping group so every
+          # mounted implementation (Kotlin and Java, TypeScript, Elixir, Python)
+          # is a first-class peer of C# rather than nested under "other" backends.
+          hoist: true
           injectMode: into-bucket
           targetBucket: Backend
 
@@ -310,6 +334,8 @@ products:
           - name: kotlin
             aliases: [kt, kts]
           - name: java
+          - name: python
+            aliases: [py]
 
         # Every backend here is expected to answer every shared snippet, so a
         # missing one is an oversight worth hearing about rather than a language
@@ -415,6 +441,21 @@ products:
                 - ../../Arc.Elixir/Documentation
                 - ../Arc.Elixir/Documentation
 
+          python:
+            label: Python
+            snippets:
+              paths:
+                - ../../Arc.Python/Documentation/client-snippets
+                - ../Arc.Python/Documentation/client-snippets
+            publicDocs:
+              key: python
+              label: Python
+              paths:
+                - ../../Arc.Python/Documentation
+                - ../Arc.Python/Documentation
+            # No validator here: it executes snippets against the installed Arc packages, and the
+            # Arc.Python repository runs it (with `--strict`) in its own CI.
+
 # Site-authored pages under web/src/content/docs.
 #
 # The product walks above only see pages synced from the product repositories.
@@ -457,6 +498,10 @@ sitePages:
   exclude:
     - page: event-sourcing/dotnet.mdx
       reason: The .NET landing page for Chronicle; its code is .NET by design.
+    - page: event-sourcing/python.mdx
+      reason: The Python landing page for Chronicle; its code is Python by design.
+    - page: availability-and-rehearsals.md
+      reason: A platform walkthrough that illustrates the two mechanisms with Arc's .NET declarations; the prose and diagrams are backend-neutral and each section links to the backend references.
     - page: event-sourcing/kotlin.mdx
       reason: The Kotlin and Java landing page for Chronicle; its code is JVM by design.
     - page: cqrs/dotnet.mdx

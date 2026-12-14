@@ -84,11 +84,19 @@ productTopics = productTopics.filter((topic) => !topic.id?.startsWith('eventmode
 const nestedSections = [
     // Go sits after the 'TypeScript' label in Cratis/Fundamentals' toc.yml, or last if it is renamed.
     { id: 'fundamentals/go', parent: 'fundamentals', label: 'Go', after: 'TypeScript' },
-    { id: 'chronicle/go', parent: 'chronicle', label: 'Go', after: 'Client SDKs' },
-    { id: 'arc/go', parent: 'arc', label: 'Go', after: 'Backend' },
+    // `into` appends the section inside the named top-level group, so Go is a peer of the
+    // other languages there rather than a stray item at the root of the sidebar.
+    { id: 'chronicle/go', parent: 'chronicle', label: 'Go client', into: 'Client SDKs' },
+    { id: 'arc/go', parent: 'arc', label: 'Go', into: 'Backend' },
 ];
 function withNestedSection(items, section, nestedTopic) {
     const nested = { label: section.label, collapsed: true, items: nestedTopic.items };
+    if (section.into) {
+        const target = items.find((item) => item.label === section.into && Array.isArray(item.items));
+        if (target) {
+            return items.map((item) => item === target ? { ...item, items: [...item.items, nested] } : item);
+        }
+    }
     const anchorIndex = items.findIndex((item) => item.label === section.after);
     return anchorIndex === -1
         ? [...items, nested]
@@ -247,6 +255,8 @@ const overviewTopic = {
                 { label: 'Lens', slug: 'tools/lens' },
             ],
         },
+        { label: 'Identity and tenancy', slug: 'identity-and-tenancy' },
+        { label: 'Availability and rehearsals', slug: 'availability-and-rehearsals' },
         { label: 'Auth and compliance', slug: 'auth-and-compliance' },
         { label: 'Self-hosted identity profiles', slug: 'self-hosted-identity-profiles' },
         {
@@ -425,7 +435,7 @@ export default defineConfig({
                     // Section-landing pages appear in the nav as collapsible groups,
                     // not listed leaves, so map every page slug to its topic by glob.
                     topics: {
-                        overview: ['/cratis-stack', '/why-cratis', '/compare', '/compare/**', '/compare-event-sourcing-dotnet', '/compare-event-sourcing-jvm', '/adopting-cratis', '/chronicle-clients', '/event-sourcing/**', '/cqrs/**', '/scenarios', '/scenarios/**', '/learning-paths', '/faq', '/compatibility', '/upgrade-path', '/production-readiness', '/observability', '/collect-telemetry', '/roadmap', '/governance', '/security', '/work-with-us', '/professional-help', '/community', '/feedback', '/studio', '/event-modeling', '/spec-driven-development', '/testing-with-cratis', '/specifications', '/tools', '/tools/**', '/auth-and-compliance', '/self-hosted-identity-profiles', '/build-a-full-app', '/generated-values', '/decisions-that-hold-walkthrough', '/eventmodelers-ai', '/eventmodelers-ai/**', '/samples', '/showcase', '/whats-new', '/pulse', '/glossary', '/api-reference'],
+                        overview: ['/cratis-stack', '/why-cratis', '/compare', '/compare/**', '/compare-event-sourcing-dotnet', '/compare-event-sourcing-jvm', '/adopting-cratis', '/chronicle-clients', '/event-sourcing/**', '/cqrs/**', '/scenarios', '/scenarios/**', '/learning-paths', '/faq', '/compatibility', '/upgrade-path', '/production-readiness', '/observability', '/collect-telemetry', '/roadmap', '/governance', '/security', '/work-with-us', '/professional-help', '/community', '/feedback', '/studio', '/event-modeling', '/spec-driven-development', '/testing-with-cratis', '/specifications', '/tools', '/tools/**', '/auth-and-compliance', '/identity-and-tenancy', '/availability-and-rehearsals', '/self-hosted-identity-profiles', '/build-a-full-app', '/generated-values', '/decisions-that-hold-walkthrough', '/eventmodelers-ai', '/eventmodelers-ai/**', '/samples', '/showcase', '/whats-new', '/pulse', '/glossary', '/api-reference'],
                         chronicle: ['/chronicle', '/chronicle/**'],
                         arc: ['/arc', '/arc/**'],
                         components: ['/components', '/components/**'],
