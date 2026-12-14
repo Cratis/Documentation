@@ -287,7 +287,7 @@ products:
         #     rehearsals page covers how the kernel keeps them apart, not this client API.
         #   - scheduled-appends.md: documents the Kotlin/Java scheduled-append client API;
         #     the shared pages carry no multi-client snippet coverage for it yet.
-        kotlin: 16
+        kotlin: 17
         elixir: 0
         typescript: 0
 
