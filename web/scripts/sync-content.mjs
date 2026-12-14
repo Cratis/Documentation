@@ -1370,6 +1370,13 @@ export async function variantSidebarInjections(product) {
         const mountLanding = { label: 'Overview', slug: `${axis.productKey}/${axis.mount.route}` };
         const ownsLanding = !(await productAuthorsMountLanding(axis));
 
+        // A hoisted axis has no wrapping group: each variant's own group becomes a
+        // peer item, so every language sits directly in the target bucket.
+        if (axis.sidebar.hoist) {
+            for (const item of axisItems) before.push({ axis, group: item });
+            continue;
+        }
+
         const group = {
             label: axis.sidebar.groupLabel,
             collapsed: true,

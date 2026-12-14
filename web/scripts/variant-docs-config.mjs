@@ -50,6 +50,12 @@ function createReporter(prefix) {
             }
             return value;
         },
+        boolean(value, name) {
+            if (typeof value !== 'boolean') {
+                fail(`${name} must be a boolean`);
+            }
+            return value;
+        },
         string(value, name) {
             if (!value || typeof value !== 'string') {
                 fail(`${name} must be a string`);
@@ -161,10 +167,19 @@ function normalizeMount(r, mount, name) {
 
 function normalizeSidebar(r, sidebar, name) {
     const node = r.object(sidebar, name);
-    const groupLabel = r.string(node.groupLabel, `${name}.groupLabel`);
+    // `hoist` drops the wrapping group: each variant's own group is injected as a
+    // peer item instead, so the languages sit directly in the target bucket.
+    const hoist = node.hoist === undefined ? false : r.boolean(node.hoist, `${name}.hoist`);
+    const groupLabel = hoist && node.groupLabel === undefined
+        ? null
+        : r.string(node.groupLabel, `${name}.groupLabel`);
     const injectMode = r.string(node.injectMode, `${name}.injectMode`);
     if (!INJECT_MODES.has(injectMode)) {
         r.fail(`${name}.injectMode must be one of ${[...INJECT_MODES].join(', ')}`);
+    }
+
+    if (hoist && injectMode !== 'into-bucket') {
+        r.fail(`${name}.hoist requires injectMode into-bucket`);
     }
 
     // `after-bucket` keeps the group a peer of the Diataxis buckets, positioned
@@ -177,7 +192,7 @@ function normalizeSidebar(r, sidebar, name) {
         ? r.string(node.targetBucket, `${name}.targetBucket`)
         : null;
 
-    return { groupLabel, injectMode, anchorBucket, targetBucket };
+    return { groupLabel, hoist, injectMode, anchorBucket, targetBucket };
 }
 
 function normalizeVariant(r, key, value, name) {

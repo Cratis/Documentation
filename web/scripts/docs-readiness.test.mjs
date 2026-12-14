@@ -1200,11 +1200,14 @@ test('the Arc backend group does not nest a group inside its own group', { skip:
     const injections = [...before, ...after];
 
     // Non-vacuity: this asserts a shape, so an empty set would pass for free.
-    // Arc's backend axis injects one group; each mounted implementation it
-    // finds checked out (Kotlin and Java, TypeScript) is a labeled group inside it.
-    assert.equal(injections.length, 1, 'expected exactly one injected Arc backend group');
+    // Arc's backend axis is hoisted: there is no wrapping "other backends" group, and
+    // each mounted implementation it finds checked out (Kotlin and Java, TypeScript,
+    // Elixir, Python) is its own peer group in the Backend bucket, beside C#.
+    assert.ok(injections.length >= 1, 'expected at least one injected Arc backend language');
+    assert.ok(injections.every(({ group }) => group.label !== 'Other backend implementations'),
+        'backend languages must not be wrapped in an "Other backend implementations" group');
 
-    const [{ group }] = injections;
+    for (const { group } of injections) {
     const nestedWithSameLabel = (group.items ?? []).filter(
         (item) => item.items && item.label === group.label);
     assert.deepEqual(nestedWithSameLabel, [],
@@ -1213,4 +1216,5 @@ test('the Arc backend group does not nest a group inside its own group', { skip:
     // collapses to an autogenerate stub. That is enough to tell hoisted from
     // nested: nested would put that stub inside a same-named group.
     assert.ok((group.items ?? []).length >= 1, 'the variant contributed nothing at all');
+    }
 });
