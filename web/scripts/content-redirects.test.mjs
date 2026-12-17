@@ -73,6 +73,24 @@ describe('when redirecting moved content routes', () => {
         );
     });
 
+    it('writes a redirect to an external HTTPS URL without a local target', () => {
+        const from = '/direct/';
+        const to = 'https://docs.cratis.direct/';
+        assert.equal(writeContentRedirects(directory, manifest([{ from, to }])), 1);
+        const stub = readFileSync(path.join(directory, 'direct/index.html'), 'utf8');
+        assert.match(stub, /<link rel="canonical" href="https:\/\/docs\.cratis\.direct\/">/);
+        assert.match(stub, /<a href="https:\/\/docs\.cratis\.direct\/">/);
+        assert.deepEqual(JSON.parse(readFileSync(path.join(directory, AUDIT_FILENAME), 'utf8')), {
+            redirects: [{ from, to, page: 'direct/index.html', canonical: to }],
+        });
+    });
+
+    it('rejects external destinations without an explicit HTTPS URL', () => {
+        for (const to of ['http://example.com/arc/', '//example.com/arc/', 'javascript:alert(1)']) {
+            assert.throws(() => manifest([{ from, to }]), /must stay on this site/);
+        }
+    });
+
     it('treats an empty manifest as the legitimate initial state', () => {
         assert.deepEqual(parseRedirects('[]'), []);
         assert.deepEqual(parseRedirects(''), []);
@@ -120,8 +138,8 @@ describe('when redirecting moved content routes', () => {
 
     it('rejects routes that are not site-absolute directory routes', () => {
         assert.throws(() => manifest([{ from: 'arc/backend/commands/', to }]), /must be a site-absolute route/);
-        assert.throws(() => manifest([{ from, to: 'https://example.com/arc/' }]), /must stay on this site/);
-        assert.throws(() => manifest([{ from, to: '//example.com/arc/' }]), /must stay on this site/);
+        assert.throws(() => manifest([{ from: 'https://example.com/arc/', to }]), /must stay on this site/);
+        assert.throws(() => manifest([{ from, to: 'https://www.cratis.io/arc/' }]), /must stay on this site/);
         assert.throws(() => manifest([{ from: '/arc/backend/commands', to }]), /must be a directory route ending with "\/"/);
         assert.throws(() => manifest([{ from, to: '/arc/../../outside/' }]), /must not contain relative segments/);
         assert.throws(() => manifest([{ from, to: '/arc/ backend/' }]), /has whitespace in "to"/);

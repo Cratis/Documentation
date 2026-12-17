@@ -9,22 +9,25 @@
 # canonical link and deferred client-side shim forward the visitor to `to`,
 # preserving the incoming query string and fragment.
 #
-# Format — a list of route pairs, both site-absolute:
+# Format — a list of site-absolute source routes and their targets:
 #
 #   - from: /arc/backend/commands/         # the old route, must end with "/"
 #     to: /arc/backend/csharp/commands/    # the new route, must already exist in dist/
 #
 # Rules enforced by the build (each one fails the build, never silently):
-#   - `to` must resolve to a real generated page in dist/
-#   - a `from` must not collide with a real generated page
+#   - `to` must be a site-absolute route to a generated page in dist/ or an
+#     absolute HTTPS URL on another site (not fetched at build time)
+#   - a `from` must be site-absolute (no scheme, no host, no "..") and must not
+#     collide with a real generated page
 #   - a `from` must be unique, must differ from its `to`, and must not point at
 #     another entry's `from` (no chains, no cycles)
-#   - both routes must be site-absolute (no scheme, no host, no "..")
 #
 # Entries are PERMANENT once published: external sites, search engines and
 # bookmarks keep pointing at the old URL forever. Add entries when a page moves;
 # never remove one to tidy the list up.
 #
+- from: /direct/
+  to: https://docs.cratis.direct/
 - from: /arc/backend/asp-net-core/
   to: /arc/backend/csharp/asp-net-core/
 - from: /arc/backend/asp-net-core/authorization/
