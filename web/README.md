@@ -77,7 +77,7 @@ The site shows whatever branch each sibling has checked out. Nothing in this rep
 for r in Chronicle Arc Components Samples; do printf '%s: ' "$r"; git -C "../../$r" branch --show-current; done
 ```
 
-CI checks the products out on `main` (or on `docs-overhaul` for some products when that branch of this repository is built), so a local preview from other branches can differ from the published site.
+CI checks the products out on `main` (or on `docs-overhaul` for some products when that branch of this repository is built), so a local preview from other branches can differ from the published site. In particular, [`.github/workflows/docs-site.yml`](../.github/workflows/docs-site.yml) checks out `Cratis/Components` next to `Documentation` at `DOCS_REF` (`main` when publishing). `sync-content.mjs` uses that checkout before the `Components` submodule, so the submodule pin affects fallback builds only, not the published Components docs or AI exports.
 
 ## Run the site locally
 
@@ -124,7 +124,9 @@ Astro's build-completion hook writes slugged `/path.md` mirrors for page actions
 
 Platform and family full text omit release digests, changelogs, generated API pages, contributor workflows (including client implementation and Workbench development), ADRs under `decisions/`, Go release histories, the Platform release-history hub, the Arc/Chronicle/Fundamentals Go parity ledgers, Screenplay's release-acceptance ledger, and Stage's corpus-conformance ledger. These root-only exclusions remain in product full-text downloads, indexes, and page mirrors; `/llms.txt` links to those product downloads. `scripts/llm-bulk.mjs` defines the exclusion policy. Feature guides, tutorials, concepts, public reference pages, and capability-limit pages remain in the appropriate platform or family export. `llms-small.txt` (and `<product>/llms-small.txt`) remains a curated set of starting points (overviews, getting started and core concepts) with one-line summaries, not an inventory of every page; `<product>/llms-full.txt` still holds one product's full text. The Markdown mirrors are plain Markdown: MDX imports, expressions and component wrappers are removed, and tab items become labelled sections.
 
-The postbuild step also compacts all full-text exports: outside fenced code it removes `[Section titled “…”](#…)` lines under headings and collapses Markdown table padding (`compactFullText` in `scripts/llm-bulk.mjs`). `llms.txt`, the per-area sets and the Markdown mirrors are unchanged.
+For Components, `/_llms-txt/components-first-steps.txt` contains only the tutorial, in the same sidebar order as `/components/tutorial/llms.txt`. It keeps the existing **Components first steps** name so published links do not break. For the whole product, use `/components/llms-full.txt`.
+
+The postbuild step also compacts the `llms-full.txt` exports: outside fenced code it removes `[Section titled “…”](#…)` lines under headings and collapses Markdown table padding (`compactFullText` in `scripts/llm-bulk.mjs`). These downloads use absolute links for root-relative Markdown destinations. The per-area sets and Markdown mirrors are not compacted.
 
 The build prints the platform and emitted family export sizes and emits a `::warning` annotation when any `llms-small.txt` exceeds 400,000 bytes or any `llms-full.txt` exceeds 19,000,000 bytes, including product and family downloads (`SIZE_WARNINGS` and `llmBudget` in `scripts/llm-bulk.mjs`). The warning alone does not fail the build; budget enforcement can fail it as described below. Trim or split an area before raising a threshold.
 
