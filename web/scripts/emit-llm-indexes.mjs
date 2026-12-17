@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { PRODUCTS } from './sync-content.mjs';
 import { LLM_SETS, llmSetSlug } from './llm-sets.mjs';
+import { productNavigation } from './llm-navigation.mjs';
 import { citeRenderedSet, withoutSnippetSourceLinks } from './llm-set-sources.mjs';
 import { abridgedExport, compactFullText, isCuratedPage, isLogPage, pageSummary, sizeWarnings, withoutPageMarkers } from './llm-bulk.mjs';
 import { fullTextExports, isBundledExport, pageSection } from './llm-family-exports.mjs';
@@ -46,13 +47,6 @@ function mirrorSlug(docsRoot, file) {
         .filter(Boolean).join('/');
 }
 
-function titleOf(content, fallback) {
-    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content);
-    const metadata = frontmatter && yaml.load(frontmatter[1]);
-    const title = metadata?.hero?.title || metadata?.title;
-    return typeof title === 'string' && title.trim() ? title.trim() : fallback;
-}
-
 function frontmatterOf(content) {
     const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content);
     return { data: (match && yaml.load(match[1])) || {}, body: match ? content.slice(match[0].length) : content };
@@ -79,7 +73,7 @@ function link(label, route) {
     return `- [${label.replace(/\s+/g, ' ').replace(/[\\\[\]]/g, '\\$&')}](${site}${route})`;
 }
 
-export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS, docsRoot = path.resolve(here, '../src/content/docs')) {
+export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS, docsRoot = path.resolve(here, '../src/content/docs'), topics = []) {
     const fullSets = new Map();
     for (const set of sets) {
         const prefix = `${set.product}/${set.area}`;
@@ -95,7 +89,7 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
     }
 
     const output = new Map();
-    const selectedPages = new Map(sets.map(set => [set, []]));
+    const selectedPages = new Map();
     const productLinks = [];
     const productDownloads = [];
     let indexedPages = 0;
@@ -116,7 +110,7 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
             if (!nested.some(prefix => file.startsWith(prefix))) pages.push(file);
         }
         if (!pages.length) throw new Error(`Empty product documentation: ${key}`);
-        const areas = new Map();
+        const indexed = [];
         for (const file of pages) {
             const relative = path.relative(docsRoot, file).replace(/\\/g, '/');
             const slug = mirrorSlug(docsRoot, file);
@@ -125,38 +119,37 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
             seenRoutes.add(route);
             if (!await exists(path.join(dist, `${slug}.md`))) throw new Error(`Missing Markdown mirror for ${relative}: ${route}`);
             if (!await exists(path.join(dist, slug, 'index.html'))) throw new Error(`Missing HTML for ${relative}: ${route}`);
-            const area = slug.slice(key.length).replace(/^\//, '').split('/')[0] || '';
-            const fallback = slug.split('/').at(-1).replace(/-/g, ' ');
-            const page = { title: titleOf(await fs.readFile(file, 'utf8'), fallback), route };
-            for (const set of sets) {
-                const prefix = `${set.product}/${set.area}`;
-                if (slug === prefix || slug.startsWith(`${prefix}/`)) {
-                    selectedPages.get(set).push({ title: page.title, url: `${site}${route}` });
-                }
-            }
-            if (!areas.has(area)) areas.set(area, []);
-            areas.get(area).push(page);
+            const { data } = frontmatterOf(await fs.readFile(file, 'utf8'));
+            const title = data.hero?.title || data.title;
+            indexed.push({
+                slug, route,
+                title: typeof title === 'string' && title.trim() ? title.trim() : slug.split('/').at(-1).replace(/-/g, ' '),
+                inFolder: relative.slice(key.length + 1).includes('/') || fullSets.has(slug),
+                order: data.sidebar?.order ?? Number.MAX_SAFE_INTEGER,
+            });
             indexedPages++;
         }
         const productRoute = `/${key}/llms.txt`;
         const overview = [`# ${label} documentation`, '', `> Choose a focused area or a page. HTML is canonical; the linked full-text sets contain rendered Markdown.`, ''];
-        const entryArea = ['get-started', 'getting-started', 'tutorial'].find(area => areas.has(area));
-        const entryPage = entryArea && areas.get(entryArea).find(page => page.route === `/${key}/${entryArea}/`);
-        if (entryPage) overview.push('## Start here', '', link(entryPage.title, entryPage.route), '');
-        const roots = areas.get('') ?? [];
-        if (roots.length) overview.push('## Overview', '', ...roots.sort((a, b) => a.route.localeCompare(b.route)).map(page => link(page.title, page.route)), '');
-        for (const [area, pages] of [...areas].filter(([name]) => name).sort(([a], [b]) => a.localeCompare(b))) {
-            const areaRoute = `/${key}/${area}/llms.txt`;
-            const setRoute = fullSets.get(`${key}/${area}`);
+        const sidebar = topics.find(topic => topic.id === key)?.items ?? [];
+        const { start, overview: roots, areas } = productNavigation(key, indexed, sidebar);
+        if (start) overview.push('## Start here', '', link(start.title, start.route), '');
+        if (roots.length) overview.push('## Overview', '', ...roots.map(page => link(page.title, page.route)), '');
+        for (const { area, heading, pages } of areas) {
+            const areaKey = `${key}/${area}`;
+            const areaRoute = `/${areaKey}/llms.txt`;
+            const setRoute = fullSets.get(areaKey);
             if (pages.length === 1 && !setRoute) {
-                overview.push(link(pages[0].title, pages[0].route), '');
+                if (pages[0] !== start) overview.push(`## ${heading}`, '', link(pages[0].title, pages[0].route), '');
                 continue;
             }
-            const heading = area.replace(/-/g, ' ').replace(/^./, character => character.toUpperCase());
             overview.push(`## ${heading}`, '', `${link(`${heading} pages (${pages.length})`, areaRoute)}${setRoute ? `\n${link(`${heading} rendered full text`, setRoute)}` : ''}`, '');
             const areaIndex = [`# ${label}: ${heading}`, '', `> Pages in this area; open only those needed for your task.`, ''];
-            if (setRoute) areaIndex.push(link('Rendered full text for this area', setRoute), '');
-            areaIndex.push(...pages.sort((a, b) => a.route.localeCompare(b.route)).map(page => link(page.title, page.route)), '');
+            if (setRoute) {
+                areaIndex.push(link('Rendered full text for this area', setRoute), '');
+                selectedPages.set(areaKey, pages.map(page => ({ title: page.title, url: `${site}${page.route}` })));
+            }
+            areaIndex.push(...pages.map(page => link(page.title, page.route)), '');
             output.set(areaRoute, areaIndex.join('\n'));
         }
         output.set(productRoute, overview.join('\n'));
@@ -166,10 +159,11 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
     if (!productLinks.length || !indexedPages) throw new Error('No product pages indexed');
     const areaIndexes = output.size - productLinks.length;
     for (const set of sets) {
-        if (!output.has(`/${set.product}/${set.area}/llms.txt`)) throw new Error(`Set without a published area index: ${set.label}`);
-        const route = fullSets.get(`${set.product}/${set.area}`);
+        const areaKey = `${set.product}/${set.area}`;
+        if (!selectedPages.has(areaKey)) throw new Error(`Set without a published area index: ${set.label}`);
+        const route = fullSets.get(areaKey);
         const content = await fs.readFile(path.join(dist, route.slice(1)), 'utf8');
-        output.set(route, citeRenderedSet(withoutSnippetSourceLinks(withoutPageMarkers(content)), selectedPages.get(set), set.label));
+        output.set(route, citeRenderedSet(withoutSnippetSourceLinks(withoutPageMarkers(content)), selectedPages.get(areaKey), set.label));
     }
     // Platform and family full text share the root exclusions; product downloads keep
     // contributor workflows and ledgers. Small exports remain curated starting points.
@@ -239,5 +233,7 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
 }
 
 if (process.argv[1] && await fs.realpath(process.argv[1]) === await fs.realpath(fileURLToPath(import.meta.url))) {
-    await emitLlmIndexes(path.resolve(here, '../dist'));
+    const topicsFile = path.resolve(here, '../src/generated/topics.json');
+    const topics = await exists(topicsFile) ? JSON.parse(await fs.readFile(topicsFile, 'utf8')) : [];
+    await emitLlmIndexes(path.resolve(here, '../dist'), PRODUCTS, LLM_SETS, undefined, topics);
 }
