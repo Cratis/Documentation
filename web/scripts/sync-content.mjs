@@ -1332,10 +1332,9 @@ async function variantSidebarItems(axis) {
             ? variantItems
             : [{ autogenerate: { directory: slugBase } }];
 
-        // With several variants each needs its own group to tell them apart. With
-        // one, that group sits inside the axis group and repeats its label, so the
-        // reader opens "Kotlin and Java" to find "Kotlin and Java". Hoist it.
-        if (variants.length === 1) {
+        // Flatten a lone variant only when the axis supplies a wrapping group.
+        // A hoisted variant needs its own heading even when it has no peers.
+        if (variants.length === 1 && !axis.sidebar.hoist) {
             items.push(...resolved);
             continue;
         }
