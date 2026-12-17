@@ -674,16 +674,22 @@ jobs:
             11.0.x
 
       - name: Setup .NET SDK pinned by Chronicle
+        # Skipped when the repository stops pinning its SDK; the default SDKs above are used instead.
+        if: hashFiles('Chronicle/global.json') != ''
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: Chronicle/global.json
 
       - name: Setup .NET SDK pinned by Arc
+        # Skipped when the repository stops pinning its SDK; the default SDKs above are used instead.
+        if: hashFiles('Arc/global.json') != ''
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: Arc/global.json
 
       - name: Setup .NET SDK pinned by Fundamentals
+        # Skipped when the repository stops pinning its SDK; the default SDKs above are used instead.
+        if: hashFiles('Fundamentals/global.json') != ''
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: Fundamentals/global.json

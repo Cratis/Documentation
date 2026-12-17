@@ -83,7 +83,7 @@ A rehearsal has three facets:
 | --- | --- |
 | Configuration | Values set for the rehearsal. Anything it does not set falls back to production. |
 | Availability | A preset of granted audiences and suspended parts, on top of production. |
-| Data | An isolated event store. Read models start from production's and overlay it. |
+| Data | A separate event store. Read models start from production's and overlay it. |
 
 You declare a rehearsal once, when you add Arc:
 
@@ -99,7 +99,7 @@ builder.AddCratisArc(configureBuilder: arc => arc
 
 ### Selecting one
 
-Switching is off by default, so production is safe until the application opens it. A caller selects a rehearsal with the `x-cratis-rehearsal` header. The selection succeeds only when all of these hold:
+Switching is off by default, so production is unaffected unless the application opens it. A caller selects a rehearsal with the `x-cratis-rehearsal` header. The selection succeeds only when all of these hold:
 
 1. The application allows rehearsal switching (`AllowRehearsalSwitching`).
 2. Behind AuthProxy, the operator lock `Rehearsals:Selection:Enabled` is open.
@@ -123,7 +123,7 @@ sequenceDiagram
     end
 ```
 
-Behind AuthProxy, Arc accepts only what the signed identity proof covers, and AuthProxy writes the header itself after Arc confirms the selection. A Development host reached directly accepts the header as sent, so tooling such as Lens can select a rehearsal. A caller can never select a branch: Arc ignores the `x-cratis-branch` header.
+When AuthProxy forwards a verified identity proof (`Cratis:Arc:ForwardedIdentity`), Arc accepts only the rehearsal it covers, and AuthProxy writes the header itself after Arc confirms the selection. Without one, selection rests on `AllowRehearsalSwitching` and the rehearsal's gates. A Development host reached directly accepts the header as sent, so tooling such as Lens can select a rehearsal. A caller can never select a branch: Arc ignores the `x-cratis-branch` header.
 
 A request that asks for a rehearsal it may not use is refused with `403 Forbidden` and a reason such as `not-available`, `forbidden`, `switching-not-allowed`, `undeclared` or `not-proven`. It is never run in production instead.
 
@@ -155,7 +155,7 @@ Start with [rehearsals](/arc/backend/csharp/rehearsals/), then [declaring](/arc/
 | Scope | A command, a read model, or a module, feature or slice | A whole request, including its configuration and data |
 | Decided by | Audiences, conditions and suspensions | Switching settings, the rehearsal's gates and policy |
 | Default | Everything is available when no gate is declared | Production, always |
-| Changes data | No | Yes, an isolated event store |
+| Changes data | No | Yes, a separate event store |
 
 They meet in three places:
 
