@@ -1188,10 +1188,37 @@ test('a missing variant snippet is reported only when the axis asks for it', asy
     }
 });
 
-// With several variants each needs its own group to tell them apart. With one,
-// that group would sit inside the axis group and repeat its label, so the
-// reader would open "Kotlin and Java" to find "Kotlin and Java"; a single
-// variant is hoisted instead. Either way no group may contain its namesake.
+test('a partial Arc build keeps its only mounted language grouped under Backend', async (context) => {
+    const root = await fixture(context);
+    await put(root, 'Arc.Python/Documentation/index.md', '# Arc for Python\n');
+
+    // Resolve checkouts in a fresh process without per-repo overrides that
+    // could bring other mounted variants into the fixture.
+    const env = {
+        ...process.env,
+        CRATIS_REPOS_ROOT: root,
+        CRATIS_REPO_ARC_ELIXIR: '',
+        CRATIS_REPO_ARC_KOTLIN: '',
+        CRATIS_REPO_ARC_TYPESCRIPT: '',
+    };
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+        import { PRODUCTS, applyBuckets, bucketsWithInjectedSections, variantSidebarInjections } from './scripts/sync-content.mjs';
+        const arc = PRODUCTS.find(({ key }) => key === 'arc');
+        const { before } = await variantSidebarInjections(arc);
+        const overview = { label: 'Backend overview', slug: 'arc/backend' };
+        const sidebar = applyBuckets([overview, ...before.map(({ group }) => group)], bucketsWithInjectedSections(arc.buckets, before));
+        console.log(JSON.stringify(sidebar.find(({ label }) => label === 'Backend').items));
+    `], { cwd: webRoot, env, encoding: 'utf8' });
+
+    assert.equal(result.status, 0, result.stderr);
+    const [overview, python, ...others] = JSON.parse(result.stdout);
+    assert.equal(overview.slug, 'arc/backend');
+    assert.equal(python?.label, 'Python');
+    assert.deepEqual(others, []);
+});
+
+// Arc puts each language directly under Backend rather than wrapping the
+// languages. No group should contain another group with the same label.
 test('the Arc backend group does not nest a group inside its own group', { skip: await skipUnlessCheckedOut('arc') }, async () => {
     const arc = PRODUCTS.find((product) => product.key === 'arc');
     assert.ok(arc, 'the arc product must be configured for this to mean anything');

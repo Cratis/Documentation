@@ -10,9 +10,9 @@
 // deferred client-side shim that replays the visitor's query string and
 // fragment onto it — the same shape `api-redirects.mjs` uses for /api/**.
 //
-// The manifest is hand-authored in web/content-redirects.yml. Every guard below
-// throws: a redirect that points nowhere is worse than a missing redirect,
-// because it looks handled.
+// The manifest is hand-authored in web/content-redirects.yml. Local targets
+// must exist in the build; external HTTPS targets are validated without a
+// network request.
 
 import { existsSync, mkdirSync, promises as fsp, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -34,9 +34,17 @@ function escapeHtml(value) {
     return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
+function isExternalTarget(route) {
+    if (!/^https:\/\/[^/]/i.test(route) || /[\s\\]/.test(route)) return false;
+    const url = URL.parse(route);
+    // An absolute URL back to this site must not bypass the local route guards.
+    return url !== null && !url.username && !url.password && !/^(?:www\.)?cratis\.io\.?$/.test(url.hostname);
+}
+
 function assertRoute(route, field, label) {
     if (typeof route !== 'string' || route.length === 0) throw new Error(`Content redirect ${label} has a missing or non-string "${field}"`);
     if (route.trim() !== route || /\s/.test(route)) throw new Error(`Content redirect ${label} has whitespace in "${field}": ${JSON.stringify(route)}`);
+    if (field === 'to' && isExternalTarget(route)) return route;
     if (/^[a-z][a-z0-9+.-]*:/i.test(route) || route.startsWith('//')) throw new Error(`Content redirect ${label} "${field}" must stay on this site, not an externally hosted URL: ${route}`);
     if (!route.startsWith('/')) throw new Error(`Content redirect ${label} "${field}" must be a site-absolute route starting with "/": ${route}`);
     if (route.includes('\\') || route.split('/').some((segment) => segment === '..' || segment === '.')) throw new Error(`Content redirect ${label} "${field}" must not contain relative segments: ${route}`);
@@ -91,15 +99,20 @@ export function parseRedirects(source, origin = 'content-redirects.yml') {
     return entries;
 }
 
-/** Writes a redirect stub per entry into a built `dist`, after proving every target is real. */
+function assertBuiltTarget(directory, from, to) {
+    if (isExternalTarget(to)) return;
+    const destination = inside(directory, to);
+    if (!isFile(destination) && !isFile(path.join(destination, 'index.html'))) {
+        throw new Error(`Missing canonical page for content redirect ${from} -> ${to}`);
+    }
+}
+
+/** Writes a redirect stub per entry into a built `dist`, after checking local targets exist. */
 export function writeContentRedirects(directory, entries) {
     // Validate everything before writing anything, so a bad manifest never
     // leaves a half-redirected build behind.
     for (const { from, to } of entries) {
-        const destination = inside(directory, to);
-        if (!isFile(destination) && !isFile(path.join(destination, 'index.html'))) {
-            throw new Error(`Missing canonical page for content redirect ${from} -> ${to}`);
-        }
+        assertBuiltTarget(directory, from, to);
         const stub = path.join(inside(directory, from), 'index.html');
         if (existsSync(stub)) throw new Error(`Refusing to overwrite generated page: ${from}`);
         if (isFile(inside(directory, from.replace(/\/+$/, '')))) throw new Error(`Refusing to overwrite generated page: ${from}`);
@@ -110,7 +123,9 @@ export function writeContentRedirects(directory, entries) {
         const stubRoute = path.posix.join(from.replace(/^\/+/, ''), 'index.html');
         const stub = path.join(directory, stubRoute);
         const base = path.posix.dirname(stubRoute);
-        const canonical = path.posix.relative(base, to.replace(/^\/+/, '')) + (to.endsWith('/') ? '/' : '');
+        const canonical = isExternalTarget(to)
+            ? to
+            : path.posix.relative(base, to.replace(/^\/+/, '')) + (to.endsWith('/') ? '/' : '');
         const script = path.posix.relative(base, SCRIPT_FILENAME);
         mkdirSync(path.dirname(stub), { recursive: true });
         writeFileSync(stub, `<!doctype html>
