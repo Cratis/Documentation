@@ -11,6 +11,8 @@ import { PRODUCTS } from './sync-content.mjs';
 import { LLM_SETS, llmSetSlug } from './llm-sets.mjs';
 import { citeRenderedSet, withoutSnippetSourceLinks } from './llm-set-sources.mjs';
 import { abridgedExport, compactFullText, isCuratedPage, isLogPage, pageSummary, sizeWarnings, withoutPageMarkers } from './llm-bulk.mjs';
+import { loadQuickCards, withExportSizes } from './llm-quick.mjs';
+import { aiRootFor, templatesRootFor } from './repos-root.mjs';
 import { fullTextExports, isBundledExport, pageSection } from './llm-family-exports.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -79,7 +81,7 @@ function link(label, route) {
     return `- [${label.replace(/\s+/g, ' ').replace(/[\\\[\]]/g, '\\$&')}](${site}${route})`;
 }
 
-export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS, docsRoot = path.resolve(here, '../src/content/docs')) {
+export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS, docsRoot = path.resolve(here, '../src/content/docs'), quickCards = []) {
     const fullSets = new Map();
     for (const set of sets) {
         const prefix = `${set.product}/${set.area}`;
@@ -142,6 +144,7 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
         const overview = [`# ${label} documentation`, '', `> Choose a focused area or a page. HTML is canonical; the linked full-text sets contain rendered Markdown.`, ''];
         const entryArea = ['get-started', 'getting-started', 'tutorial'].find(area => areas.has(area));
         const entryPage = entryArea && areas.get(entryArea).find(page => page.route === `/${key}/${entryArea}/`);
+        for (const card of quickCards.filter(item => item.products.includes(key))) overview.push('## Quick card', '', link(card.label, card.route), '');
         if (entryPage) overview.push('## Start here', '', link(entryPage.title, entryPage.route), '');
         const roots = areas.get('') ?? [];
         if (roots.length) overview.push('## Overview', '', ...roots.sort((a, b) => a.route.localeCompare(b.route)).map(page => link(page.title, page.route)), '');
@@ -206,6 +209,15 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
     const original = (await fs.readFile(root, 'utf8'))
         .replace(/\n## Product documentation\n[\s\S]*?(?=\n## Documentation Sets\n)/, '');
     if (!original.includes('## Documentation Sets\n')) throw new Error('Missing documentation sets in site-wide llms.txt');
+    if (quickCards.length) {
+        if (!await exists(path.join(dist, 'ai', 'index.html'))) throw new Error('Missing cross-product guide: /ai/');
+        for (const card of quickCards) output.set(card.route, card.text);
+    }
+    const quickSection = quickCards.length ? [
+        '## Quick cards', '',
+        'Start here before writing code: one worked, CI-checked example per route, far smaller than the full-text downloads.', '',
+        ...quickCards.map(card => `${link(card.label, card.route)}: ${card.notes}`), '',
+    ].join('\n') : '';
     const introduction = [
         '## Product documentation', '',
         'Choose a product and then a task area. The root full text is the platform export; family downloads are bulk archives, not the best default context for one question.', '',
@@ -221,23 +233,28 @@ export async function emitLlmIndexes(dist, products = PRODUCTS, sets = LLM_SETS,
     for (const route of ['/cratis-stack/', '/build-a-full-app/', '/samples/']) {
         if (!await exists(path.join(dist, route.slice(1), 'index.html'))) throw new Error(`Missing cross-product guide: ${route}`);
     }
-    const rootIndex = original.replace('## Documentation Sets\n', `${introduction}\n\n## Documentation Sets\n`);
-    for (const [route, content] of output) {
-        output.set(route, `${content.trimEnd()}\n`);
-        const file = path.join(dist, route.slice(1));
-        await fs.mkdir(path.dirname(file), { recursive: true });
-        await fs.writeFile(file, output.get(route));
-    }
-    await fs.writeFile(root, rootIndex);
+    let rootIndex = original.replace(/\n## Quick cards\n[\s\S]*?(?=\n## )/, '')
+        .replace('## Documentation Sets\n', `${introduction}\n\n## Documentation Sets\n`);
+    if (quickSection) rootIndex = rootIndex.replace(/\n## /, `\n${quickSection}\n## `);
+    for (const [route, content] of output) output.set(route, `${content.trimEnd()}\n`);
     const sizes = new Map([...output].map(([route, content]) => [route, Buffer.byteLength(content)]));
-    for (const route of ['/llms-full.txt', '/llms-small.txt', ...[...files.keys()].filter(route => route.startsWith('/families/'))]) {
+    for (const route of ['/llms-full.txt', '/llms-small.txt', ...[...files.keys()].filter(route => route.startsWith('/families/')), ...quickCards.map(card => card.route)]) {
         if (sizes.has(route)) console.log(`[postbuild] ${route}: ${sizes.get(route)} bytes`);
     }
     for (const warning of sizeWarnings(sizes)) console.warn(warning);
+    for (const route of [...output.keys()].filter(route => route.endsWith('/llms.txt'))) output.set(route, withExportSizes(output.get(route), sizes));
+    for (const [route, content] of output) {
+        const file = path.join(dist, route.slice(1));
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await fs.writeFile(file, content);
+    }
+    await fs.writeFile(root, withExportSizes(rootIndex, sizes));
     console.log(`[postbuild] indexed ${indexedPages} product pages in ${productLinks.length} products and ${areaIndexes} areas; ${sets.length} bounded rendered sets`);
     return { indexedPages, products: productLinks.length, areas: areaIndexes };
 }
 
 if (process.argv[1] && await fs.realpath(process.argv[1]) === await fs.realpath(fileURLToPath(import.meta.url))) {
-    await emitLlmIndexes(path.resolve(here, '../dist'));
+    const webRoot = path.resolve(here, '..');
+    const quickCards = await loadQuickCards({ aiRoot: aiRootFor(webRoot), templatesRoot: templatesRootFor(webRoot), strict: process.env.CI === 'true' });
+    await emitLlmIndexes(path.resolve(here, '../dist'), PRODUCTS, LLM_SETS, undefined, quickCards);
 }

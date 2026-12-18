@@ -8,6 +8,7 @@
 # LLM-friendly index. /llms-full.txt contains platform pages; bulk product-family
 # downloads live at /families/<id>/llms-full.txt (listed in /llms.txt).
 # /llms-small.txt is the curated starting-point summary.
+# /llms-quick.txt and /screenplay/llms-quick.txt hold one worked, CI-checked example per route.
 
 User-agent: *
 Allow: /

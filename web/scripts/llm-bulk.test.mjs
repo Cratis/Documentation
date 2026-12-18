@@ -24,15 +24,20 @@ describe('LLM export budgets', () => {
         }
     });
 
+    it('applies the quick-card budget at any depth', () => {
+        assert.equal(llmBudget('/screenplay/llms-quick.txt'), 15_000);
+    });
+
     it('returns each exceeded budget with actual and allowed bytes, failing only when enforced', () => {
         const sizes = new Map(SIZE_WARNINGS.map(({ route, bytes }) => [route, bytes + 1]));
         const exceeded = [
             { route: '/llms-small.txt', bytes: 400_001, budgetBytes: 400_000 },
             { route: '/llms-full.txt', bytes: 19_000_001, budgetBytes: 19_000_000 },
+            { route: '/llms-quick.txt', bytes: 15_001, budgetBytes: 15_000 },
         ];
         assert.deepEqual(budgetResult(sizes), { exceeded, failed: false });
         assert.deepEqual(budgetResult(sizes, true), { exceeded, failed: true });
-        assert.equal(sizeWarnings(sizes).length, 2);
+        assert.equal(sizeWarnings(sizes).length, 3);
         assert.ok(sizeWarnings(sizes).every(message => message.startsWith('::warning title=LLM export size::')));
     });
 });

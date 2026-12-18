@@ -19,6 +19,7 @@ export const PAGE_SEPARATOR = `\n\n${PAGE_MARKER}\n\n`;
 export const SIZE_WARNINGS = [
     { route: '/llms-small.txt', bytes: 400_000 },
     { route: '/llms-full.txt', bytes: 19_000_000 },
+    { route: '/llms-quick.txt', bytes: 15_000 },
 ];
 
 // Only the weekly release digests and pages literally named changelog; docs about the release
@@ -138,7 +139,7 @@ export function abridgedExport(heading, groups) {
 
 /** Product and family downloads use the same explicit budgets as the site-wide export. */
 export function llmBudget(route) {
-    const name = /^\/(?:[a-z0-9_-]+\/)*llms-(small|full)\.txt$/.exec(route)?.[1];
+    const name = /^\/(?:[a-z0-9_-]+\/)*llms-(small|full|quick)\.txt$/.exec(route)?.[1];
     return name ? SIZE_WARNINGS.find(item => item.route === `/llms-${name}.txt`).bytes : undefined;
 }
 

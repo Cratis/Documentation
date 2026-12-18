@@ -55,6 +55,27 @@ it('publishes product and area indexes with valid routes and rendered sets', asy
     assert.deepEqual(exports.map(route => readFileSync(path.join(dist, route), 'utf8')), first);
 });
 
+it('publishes quick cards, links them from the indexes and sizes export links idempotently', async () => {
+    file('ai/index.html', '<h1>AI</h1>');
+    file('llms.txt', '# Cratis\n\n## About Cratis\n\nText\n\n## Documentation Sets\n');
+    const cards = [
+        { route: '/llms-quick.txt', label: 'Application route', notes: 'One slice.', products: ['chronicle'], text: `# Card\n${'x'.repeat(2500)}\n` },
+        { route: '/screenplay/llms-quick.txt', label: 'Model route', notes: 'One model.', products: ['screenplay'], text: '# Model\n' },
+    ];
+    await emitLlmIndexes(dist, products, sets, docsRoot, cards);
+    const read = name => readFileSync(path.join(dist, name), 'utf8');
+    for (const card of cards) assert.equal(read(card.route.slice(1)), card.text);
+    const root = read('llms.txt');
+    assert.ok(root.indexOf('## Quick cards') < root.indexOf('## About Cratis'));
+    assert.match(root, /\[Application route\]\(https:\/\/www\.cratis\.io\/llms-quick\.txt\): 3 KB\. One slice\./);
+    assert.match(root, /\[Chronicle full text\]\(https:\/\/www\.cratis\.io\/chronicle\/llms-full\.txt\): \d+ KB/);
+    assert.match(read('chronicle/llms.txt'), /## Quick card\n\n- \[Application route\]\(https:\/\/www\.cratis\.io\/llms-quick\.txt\)/);
+    const first = ['llms.txt', 'chronicle/llms.txt', 'llms-quick.txt'].map(read);
+    await emitLlmIndexes(dist, products, sets, docsRoot, cards);
+    assert.deepEqual(['llms.txt', 'chronicle/llms.txt', 'llms-quick.txt'].map(read), first);
+    assert.equal(read('llms.txt').match(/## Quick cards/g)?.length, 1);
+});
+
 it('indexes a nested product once, as its own product', async () => {
     source('chronicle/go/index.md', '---\ntitle: Chronicle for Go\n---\nGo\n');
     file('chronicle/go.md', '---\ntitle: Chronicle for Go\n---\nGo\n');

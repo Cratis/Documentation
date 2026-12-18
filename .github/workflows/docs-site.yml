@@ -369,6 +369,18 @@ jobs:
           filter: blob:none
           path: Templates
 
+      - name: Checkout AI (quick-card sources)
+        uses: actions/checkout@v4
+        with:
+          repository: Cratis/AI
+          ref: main
+          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+          # Full commit history without file contents, so `git rev-parse HEAD` pins the quick-card source link.
+          fetch-depth: 0
+          filter: blob:none
+          path: AI
+
       - name: Checkout .github (Contributing)
         uses: actions/checkout@v4
         with:
