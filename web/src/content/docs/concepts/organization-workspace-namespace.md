@@ -49,7 +49,7 @@ Chronicle namespaces can also separate environments or domains. An environment l
 Under the shared [Identity contract](/identity/specs/):
 
 - Platform organization administrators manage domains, policies and confirmed links (**Planned**). That role is not product membership.
-- Tenant administrators manage members inside the product. The product declares its roles; role assignments may be recorded by Identity AccessControl, which holds no organization facts.
+- Tenant administrators manage members inside the product. The product declares its roles; role assignments may be recorded by Identity AccessControl.
 - The product installation owns namespace resolution. A person selects a product workspace at sign-in, not its storage namespace.
 
 ## Examples
