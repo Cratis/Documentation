@@ -369,6 +369,18 @@ jobs:
           filter: blob:none
           path: Templates
 
+      - name: Checkout AI (quick-card sources)
+        uses: actions/checkout@v4
+        with:
+          repository: Cratis/AI
+          ref: main
+          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+          # Full commit history without file contents, so `git rev-parse HEAD` pins the quick-card source link.
+          fetch-depth: 0
+          filter: blob:none
+          path: AI
+
       - name: Checkout .github (Contributing)
         uses: actions/checkout@v4
         with:
@@ -569,6 +581,17 @@ jobs:
         with:
           path: ~/.npm
           key: docs-npm-v1-${{ runner.os }}-${{ hashFiles('Documentation/web/package.json') }}
+
+      # Sync does not need generated API reference or Storybook output. Lint before
+      # installing the product toolchains or building those assets.
+      - name: Lint docs
+        working-directory: Documentation/web
+        env:
+          SEO_LINT_ENFORCE: ${{ github.event_name == 'pull_request' && '1' || '' }}
+          # Description length/duplicates are not strict here: most pages are synced from
+          # source repositories' main, so their SEO metadata is outside this repository's
+          # control and must never block publishing. They stay warnings in the log.
+        run: npm run sync && npm run lint:docs && npm run lint:seo
 
       # JDK, Gradle, Elixir, and the Chronicle/Arc TypeScript installs exist only for the
       # variant-docs snippet validators, so they are skipped when the checks do not run.
@@ -828,21 +851,12 @@ jobs:
           key: ${{ steps.api-keys.outputs.fundamentals }}
           path: Fundamentals/Source/DotNET/Fundamentals/bin/Release/net*
 
-      - name: Lint docs
-        working-directory: Documentation/web
-        env:
-          SEO_LINT_ENFORCE: ${{ github.event_name == 'pull_request' && '1' || '' }}
-          # Description length/duplicates are not strict here: most pages are synced from
-          # source repositories' main, so their SEO metadata is outside this repository's
-          # control and must never block publishing. They stay warnings in the log.
-        run: npm run sync && npm run lint:docs && npm run lint:seo
-
       - name: Check variant docs (product and site pages)
         if: steps.plan.outputs.checks == 'true'
         working-directory: Documentation/web
         run: npm run variant-docs:check:ci
 
-      # Content was synced for the lint step above. `npm run build` would sync again through
+      # The early lint step already synced content. `npm run build` would sync again through
       # its prebuild hook, so run what it runs without that hook: astro build, then postbuild.
       - name: Build site
         working-directory: Documentation/web

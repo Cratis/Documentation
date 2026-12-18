@@ -110,6 +110,14 @@ describe('SEO post-build', () => {
         assert.equal(run('0').status, 0);
         await truncate(productSmall, 400_000);
         assert.equal(run('1').status, 0);
+        const quickDirectory = path.join(dist, 'screenplay');
+        await mkdir(quickDirectory, { recursive: true });
+        const quick = path.join(quickDirectory, 'llms-quick.txt');
+        await writeFile(quick, '');
+        await truncate(quick, 15_001);
+        const quickEnforced = run('1');
+        assert.equal(quickEnforced.status, 1, quickEnforced.stderr);
+        assert.match(quickEnforced.stderr, /screenplay\/llms-quick\.txt/);
     });
 });
 

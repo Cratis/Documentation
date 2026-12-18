@@ -55,6 +55,27 @@ it('publishes product and area indexes with valid routes and rendered sets', asy
     assert.deepEqual(exports.map(route => readFileSync(path.join(dist, route), 'utf8')), first);
 });
 
+it('publishes quick cards, links them from the indexes and sizes export links idempotently', async () => {
+    file('ai/index.html', '<h1>AI</h1>');
+    file('llms.txt', '# Cratis\n\n## About Cratis\n\nText\n\n## Documentation Sets\n');
+    const cards = [
+        { route: '/llms-quick.txt', label: 'Application route', notes: 'One slice.', products: ['chronicle'], text: `# Card\n${'x'.repeat(2500)}\n` },
+        { route: '/screenplay/llms-quick.txt', label: 'Model route', notes: 'One model.', products: ['screenplay'], text: '# Model\n' },
+    ];
+    await emitLlmIndexes(dist, products, sets, docsRoot, [], cards);
+    const read = name => readFileSync(path.join(dist, name), 'utf8');
+    for (const card of cards) assert.equal(read(card.route.slice(1)), card.text);
+    const root = read('llms.txt');
+    assert.ok(root.indexOf('## Quick cards') < root.indexOf('## About Cratis'));
+    assert.match(root, /\[Application route\]\(https:\/\/www\.cratis\.io\/llms-quick\.txt\): 3 KB\. One slice\./);
+    assert.match(root, /\[Chronicle full text\]\(https:\/\/www\.cratis\.io\/chronicle\/llms-full\.txt\): \d+ KB/);
+    assert.match(read('chronicle/llms.txt'), /## Quick card\n\n- \[Application route\]\(https:\/\/www\.cratis\.io\/llms-quick\.txt\)/);
+    const first = ['llms.txt', 'chronicle/llms.txt', 'llms-quick.txt'].map(read);
+    await emitLlmIndexes(dist, products, sets, docsRoot, [], cards);
+    assert.deepEqual(['llms.txt', 'chronicle/llms.txt', 'llms-quick.txt'].map(read), first);
+    assert.equal(read('llms.txt').match(/## Quick cards/g)?.length, 1);
+});
+
 it('indexes a nested product once, as its own product', async () => {
     source('chronicle/go/index.md', '---\ntitle: Chronicle for Go\n---\nGo\n');
     file('chronicle/go.md', '---\ntitle: Chronicle for Go\n---\nGo\n');
@@ -170,7 +191,7 @@ it('curates the small download but retains detailed pages in described product f
     assert.ok(Buffer.byteLength(small) <= 400_000);
     const root = readFileSync(path.join(dist, 'llms.txt'), 'utf8');
     for (const { key } of allProducts) {
-        assert.ok(root.includes(`/${key}/llms-full.txt): Readable Markdown for`), key);
+        assert.match(root, new RegExp(`/${key}/llms-full\\.txt\\): (?:\\d+ KB\\. )?Readable Markdown for`), key);
         assert.ok(existsSync(path.join(dist, key, 'llms-full.txt')), key);
     }
     for (const id of ['chronicle', 'arc', 'components', 'fundamentals', 'tooling']) {
@@ -229,6 +250,58 @@ it('keeps root-only exclusions discoverable in product downloads and the root in
         assert.doesNotMatch(content, /Generated type|Weekly digest/);
     }
     assert.ok(existsSync(path.join(dist, 'chronicle/go/parity.md')));
+});
+
+it('groups Components pages by folder and uses the sidebar headings and tutorial order', async () => {
+    const topics = [{ id: 'components', items: [
+        { label: 'Start here', items: [
+            { slug: 'components/getting-started' },
+            { label: 'Tutorial', items: ['tutorial', 'tutorial/z-first', 'tutorial/a-second'].map(slug => ({ slug: `components/${slug}` })) },
+        ] },
+        { label: 'Component library', items: [
+            { label: 'StepperCommandDialog', items: [{ slug: 'components/steppercommanddialog' }, { slug: 'components/steppercommanddialog/configure' }] },
+        ] },
+    ] }];
+    const pages = [
+        ['getting-started', 'Getting started'],
+        ['displaying-data', 'Displaying data'],
+        ['troubleshooting', 'Troubleshooting'],
+        ['steppercommanddialog/index', 'Introduction'],
+        ['steppercommanddialog/check', 'Check the result'],
+        ['steppercommanddialog/configure', 'Configure a stepper'],
+        ['steppercommanddialog/addendum', 'Addendum'],
+        ['tutorial/index', 'Tutorial'],
+        ['tutorial/a-second', 'Second step'],
+        ['tutorial/z-first', 'First step'],
+    ];
+    for (const [slug, title] of pages) {
+        const sidebarOrder = slug.endsWith('/check') ? '\nsidebar:\n  order: 1' : '';
+        const content = `---\ntitle: ${title}${sidebarOrder}\n---\nRead [the guide](/components/) next.\n`;
+        const route = slug.replace(/\/index$/, '');
+        source(`components/${slug}.md`, content);
+        file(`components/${route}.md`, content);
+        file(`components/${route}/index.html`, `<h1>${title}</h1>`);
+    }
+    const tutorialSet = '_llms-txt/components-first-steps.txt';
+    const renderedPage = (title) => `# ${title}\n\n${'Read the setup instructions. '.repeat(4)}`;
+    file(tutorialSet, ['<SYSTEM>Components first steps</SYSTEM>', ...['Tutorial', 'Second step', 'First step'].map(renderedPage)].join(PAGE_SEPARATOR));
+    await emitLlmIndexes(dist, [...products, { key: 'components', label: 'Components' }], [
+        ...sets, { product: 'components', area: 'tutorial', label: 'Components first steps', paths: ['components/tutorial', 'components/tutorial/**'] },
+    ], docsRoot, topics);
+
+    const product = readFileSync(path.join(dist, 'components/llms.txt'), 'utf8');
+    const overview = /^## Overview\n\n([^#]+)/m.exec(product)?.[1];
+    assert.match(overview, /\[Displaying data\]/);
+    assert.match(overview, /\[Troubleshooting\]/);
+    assert.equal(product.match(/\[Getting started\]/g)?.length, 1);
+    assert.match(product, /^## StepperCommandDialog$/m);
+    const stepper = readFileSync(path.join(dist, 'components/steppercommanddialog/llms.txt'), 'utf8');
+    assert.deepEqual([...stepper.matchAll(/^- \[([^\]]+)\]/gm)].map(match => match[1]), ['Introduction', 'Configure a stepper', 'Check the result', 'Addendum']);
+    const area = readFileSync(path.join(dist, 'components/tutorial/llms.txt'), 'utf8');
+    assert.deepEqual([...area.matchAll(/^\- \[(Tutorial|First step|Second step)\]/gm)].map(match => match[1]), ['Tutorial', 'First step', 'Second step']);
+    const rendered = readFileSync(path.join(dist, tutorialSet), 'utf8');
+    assert.deepEqual([...rendered.matchAll(/^# (.+)$/gm)].map(match => match[1]), ['Tutorial', 'First step', 'Second step']);
+    assert.match(readFileSync(path.join(dist, 'components/llms-full.txt'), 'utf8'), /\[the guide\]\(https:\/\/www\.cratis\.io\/components\/\)/);
 });
 
 it('excludes logs and generated API references from curated and product downloads', async () => {

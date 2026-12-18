@@ -10,8 +10,8 @@ export function withoutSnippetSourceLinks(content) {
     return content.replace(snippetSourceLine, '');
 }
 
-// Match rendered page H1s to the selected source pages. Ambiguity fails closed;
-// a duplicate title needs a narrower set, not a guessed citation.
+// Match rendered page H1s to the selected source pages, then emit them in
+// index order. Ambiguity fails closed rather than guessing a citation.
 export function citeRenderedSet(content, pages, name) {
     if (!pages.length) throw new Error(`Empty expected page set: ${name}`);
     const expected = new Map();
@@ -19,8 +19,9 @@ export function citeRenderedSet(content, pages, name) {
         if (expected.has(page.title)) throw new Error(`Ambiguous page title in ${name}: ${page.title}`);
         expected.set(page.title, page.url);
     }
-    const seen = new Set();
-    const output = [];
+    const sections = new Map();
+    const introduction = [];
+    let output = introduction;
     let fence;
     let previousWasHeading = false;
     for (const line of content.split('\n')) {
@@ -31,9 +32,9 @@ export function citeRenderedSet(content, pages, name) {
         const title = !fence && /^# (.+)$/.exec(line)?.[1];
         if (title) {
             if (!expected.has(title)) throw new Error(`Unexpected page in ${name}: ${title}`);
-            if (seen.has(title)) throw new Error(`Duplicate rendered page in ${name}: ${title}`);
-            seen.add(title);
-            output.push(line, `Source: ${expected.get(title)}`);
+            if (sections.has(title)) throw new Error(`Duplicate rendered page in ${name}: ${title}`);
+            output = [line, `Source: ${expected.get(title)}`];
+            sections.set(title, output);
             previousWasHeading = true;
             continue;
         }
@@ -44,7 +45,8 @@ export function citeRenderedSet(content, pages, name) {
         previousWasHeading = false;
         output.push(line);
     }
-    const missing = [...expected.keys()].filter(title => !seen.has(title));
+    const missing = [...expected.keys()].filter(title => !sections.has(title));
     if (missing.length) throw new Error(`Missing rendered pages in ${name}: ${missing.join(', ')}`);
-    return `${output.join('\n').trimEnd()}\n`;
+    const ordered = [introduction, ...pages.map(page => sections.get(page.title))];
+    return `${ordered.map(lines => lines.join('\n').trimEnd()).filter(Boolean).join('\n\n')}\n`;
 }
