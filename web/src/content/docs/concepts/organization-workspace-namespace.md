@@ -6,7 +6,7 @@ description: "Distinguish Studio organizations, product workspaces and Chronicle
 The meaning of *organization* and *workspace* depends on the product. Studio's organization owns people and projects. In the shared Identity contract, a platform organization holds cross-product policy, while a product workspace owns membership. A Chronicle namespace partitions data within an event store. Keeping these meanings apart helps you distinguish who grants access from where data is stored.
 
 :::note[Available and planned]
-Studio's organization and Chronicle's namespaces are existing product concepts. The cross-product platform organization is **planned**. The [Identity tenant-model contract](/identity/specs/identity-tenant-model-v1/) defines ownership and authorization requirements; it does not claim deployed behavior or a migration of Studio's organization. Planned items are direction, not a delivery commitment; see the [roadmap](/roadmap/).
+Studio's organization and Chronicle's namespaces are existing product concepts. The cross-product platform organization is **planned**. The signed-off [Identity tenant-model contract](/identity/specs/identity-tenant-model-v1/) defines ownership and authorization requirements; it does not claim deployed behavior or a migration of Studio's organization. Planned items are direction, not a delivery commitment; see the [roadmap](/roadmap/).
 :::
 
 ## The three terms at a glance
@@ -14,15 +14,15 @@ Studio's organization and Chronicle's namespaces are existing product concepts. 
 | Term | Meaning in this context | Ownership boundary |
 | --- | --- | --- |
 | Organization in Studio | The team's scope for people, projects, AI setup, integrations and billing | Studio manages its own members and roles |
-| Platform organization (**Planned**) | The customer's cross-product policy scope: verified domains, sign-in policies and confirmed tenant links | Under the Identity contract, organization administration does not grant product membership |
-| Product workspace | The product-facing name for a tenant in the Identity contract, not a second identifier | The product owns membership, roles and business data; tenant identity is scoped to a resource and installation |
+| Platform organization (**Planned**) | The customer's cross-product policy scope: verified domains, connections, policies and confirmed tenant links | Under the Identity contract, organization administration does not grant product membership |
+| Product workspace | The product-facing name for a tenant in the Identity contract, not a second identifier | The product owns membership and business data and declares its roles; tenant identity is scoped to a resource and installation |
 | Chronicle namespace | A named isolation partition within an event store | The product installation owns the tenant-to-namespace mapping; a storage partition does not authorize a caller |
 
 ## Organization
 
 In [Studio](/studio/), an organization is the team's existing product scope. It contains members and projects and owns settings such as AI setup, integrations and billing. This is the organization named in Studio's screens.
 
-The **planned platform organization** has a different responsibility: verified email domains, sign-in policies and confirmed links to product tenants. Under the Identity contract, administering this organization does not make anyone a product member or give them a product role. A confirmed link applies organization policy without adding members; products must keep their own authorization checks.
+The **planned platform organization** has a different responsibility: verified domains, connections, policies and confirmed links to product tenants. Under the Identity contract, administering this organization does not make anyone a product member or give them a product role. A confirmed link applies organization policy without adding members; products must keep their own authorization checks.
 
 These meanings coexist. The contract does not establish a rename or migration of Studio's organization, nor does this vocabulary make a platform organization a prerequisite for standalone products. Identity specifications use the spelling *organisation*; preserve that spelling wherever it is part of an exact contract or wire name.
 
@@ -49,14 +49,14 @@ Chronicle namespaces can also separate environments or domains. An environment l
 Under the shared [Identity contract](/identity/specs/):
 
 - Platform organization administrators manage domains, policies and confirmed links (**Planned**). That role is not product membership.
-- Tenant administrators manage members and roles inside the product.
+- Tenant administrators manage members inside the product. The product declares its roles; role assignments may be recorded by Identity AccessControl, which holds no organization facts.
 - The product installation owns namespace resolution. A person selects a product workspace at sign-in, not its storage namespace.
 
 ## Examples
 
-### Direct
+### Cratis Direct
 
-Direct schedules AI agents across the repositories of a GitHub organization. In this vocabulary, that GitHub organization's space in Direct is a **workspace**. Direct decides who belongs to it and who is a maintainer, for example who may approve a [runner](https://docs.cratis.direct/runner/). Direct keeps each workspace's data apart from the others', and you never see or pick where it is stored. A platform organization above it is planned.
+Cratis Direct schedules AI agents across the repositories it tracks. Its screens and documentation call its tenant scope an **organization**: members, the Contributor and Maintainer roles, the GitHub connection and runners all belong to it, and a person can belong to several and switch between them. In this vocabulary that scope is a **workspace**, not a platform organization, and it is not a GitHub organization: the Cratis Direct GitHub App is installed on a GitHub organization, and Direct tracks its repositories inside the Direct organization. Direct decides who belongs to the workspace and who is a Maintainer, for example who may enroll a [runner](https://docs.cratis.direct/runner/). Direct keeps each workspace's data in a Chronicle namespace of its own, and you never see or pick where it is stored. A platform organization above it is planned.
 
 ### Studio
 
@@ -69,7 +69,7 @@ When someone signs up, or accepts an invitation to create a workspace, a Stage-r
 ## Words you will see elsewhere
 
 - **Tenant** means the product's group and data scope; *workspace* is its product-facing name in the shared Identity contract.
-- **Your organization** in Studio means Studio's member-owning organization, not the planned platform policy scope. Keep the product qualifier when comparing them.
+- **Your organization** in Studio or Cratis Direct means that product's member-owning scope, not the planned platform policy scope. Keep the product qualifier when comparing them.
 - **Screenplay workspace file** describes a model package, not product tenancy.
 - **C# namespace** and **Kubernetes namespace** are unrelated to Chronicle storage namespaces.
 - **Project**, **application**, **environment**, **cluster** and **CLI context** describe other product or deployment scopes. See the [glossary](/glossary/#product-and-deployment-scopes); they do not form a single cross-product hierarchy.
