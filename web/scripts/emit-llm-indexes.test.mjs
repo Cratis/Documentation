@@ -191,7 +191,7 @@ it('curates the small download but retains detailed pages in described product f
     assert.ok(Buffer.byteLength(small) <= 400_000);
     const root = readFileSync(path.join(dist, 'llms.txt'), 'utf8');
     for (const { key } of allProducts) {
-        assert.ok(root.includes(`/${key}/llms-full.txt): Readable Markdown for`), key);
+        assert.match(root, new RegExp(`/${key}/llms-full\\.txt\\): (?:\\d+ KB\\. )?Readable Markdown for`), key);
         assert.ok(existsSync(path.join(dist, key, 'llms-full.txt')), key);
     }
     for (const id of ['chronicle', 'arc', 'components', 'fundamentals', 'tooling']) {
