@@ -3,7 +3,21 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PAGE_MARKER, PAGE_SEPARATOR, SIZE_WARNINGS, budgetResult, compactFullText, llmBudget, isCuratedPage, isLogPage, isRootFullTextExcluded, sizeWarnings, withoutExcludedPages, withoutPageMarkers } from './llm-bulk.mjs';
+import { PAGE_MARKER, PAGE_SEPARATOR, SIZE_WARNINGS, absoluteFullTextLinks, budgetResult, compactFullText, llmBudget, isCuratedPage, isLogPage, isRootFullTextExcluded, sizeWarnings, withoutExcludedPages, withoutPageMarkers } from './llm-bulk.mjs';
+
+it('makes root-relative download links absolute without rewriting code or other destinations', () => {
+    const content = [
+        '[Guide](/components/#setup) [External](//example.com/)',
+        '[Reference]: /components/tutorial/',
+        '`[Literal](/components/)` [Fragment](#setup)',
+        '```markdown',
+        '[Example](/components/)',
+        '```',
+    ].join('\n');
+    const expected = content.replace('(/components/#setup)', '(https://www.cratis.io/components/#setup)')
+        .replace(': /components/tutorial/', ': https://www.cratis.io/components/tutorial/');
+    assert.equal(absoluteFullTextLinks(content, 'https://www.cratis.io/components/'), expected);
+});
 
 describe('LLM export budgets', () => {
     it('enforces the full-text budget on family downloads', () => {

@@ -1,13 +1,13 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-import { isRootFullTextExcluded } from './llm-bulk.mjs';
+import { absoluteFullTextLinks, isRootFullTextExcluded } from './llm-bulk.mjs';
 import { LLM_FAMILIES, familyRoute } from './llm-families.mjs';
 
 /** The site-wide and family files bundle many products, so they drop per-tab snippet source links as the root export did. */
 export const isBundledExport = (route) => route === '/llms-full.txt' || route.startsWith('/families/');
 
-export const pageSection = (page, body) => `# ${page.title}\n\nSource: ${page.url}\n\n${body.trim()}\n`;
+export const pageSection = (page, body) => `# ${page.title}\n\nSource: ${page.url}\n\n${absoluteFullTextLinks(body.trim(), page.url)}\n`;
 
 const fullText = (label, pages) => [`# ${label} documentation`, '', '> Readable Markdown; HTML page URLs are canonical.', '', ...pages.map(page => page.section)].join('\n');
 const includedPages = (pages) => pages.filter(page => !isRootFullTextExcluded(page.slug));

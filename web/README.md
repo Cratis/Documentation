@@ -77,7 +77,7 @@ The site shows whatever branch each sibling has checked out. Nothing in this rep
 for r in Chronicle Arc Components Samples; do printf '%s: ' "$r"; git -C "../../$r" branch --show-current; done
 ```
 
-CI checks the products out on `main` (or on `docs-overhaul` for some products when that branch of this repository is built), so a local preview from other branches can differ from the published site.
+CI checks the products out on `main` (or on `docs-overhaul` for some products when that branch of this repository is built), so a local preview from other branches can differ from the published site. In particular, [`.github/workflows/docs-site.yml`](../.github/workflows/docs-site.yml) checks out `Cratis/Components` next to `Documentation` at `DOCS_REF` (`main` when publishing). `sync-content.mjs` uses that checkout before the `Components` submodule, so the submodule pin affects fallback builds only, not the published Components docs or AI exports.
 
 ## Run the site locally
 
@@ -126,7 +126,9 @@ Platform and family full text omit release digests, changelogs, generated API pa
 
 `postbuild` also publishes one agent quick card per route: `/llms-quick.txt` (C# + React: Arc, Chronicle and Components) and `/screenplay/llms-quick.txt` (model-only: Screenplay to Stage). Each is linked in the `## Quick cards` section of `/llms.txt` and from the matching product `llms.txt`. `scripts/llm-quick.mjs` copies the worked example verbatim from a Cratis/AI route card that Cratis/AI CI compiles and runs, and adds the compatibility rows and, for the application card, the local services read from the Cratis/Templates files. The build checks out Cratis/AI (`main`) as `AI/`; set `CRATIS_AI_ROOT` and `CRATIS_TEMPLATES_ROOT` to use other checkouts locally. A missing checkout fails the build when `CI=true` and only warns, omitting the cards, elsewhere; a changed source contract (a missing section or compatibility row, a relative link) always fails. Links to `.txt` exports in every `llms.txt` carry the file size.
 
-The postbuild step also compacts all full-text exports: outside fenced code it removes `[Section titled “…”](#…)` lines under headings and collapses Markdown table padding (`compactFullText` in `scripts/llm-bulk.mjs`). `llms.txt`, the per-area sets and the Markdown mirrors are unchanged.
+For Components, `/_llms-txt/components-first-steps.txt` contains only the tutorial, in the same sidebar order as `/components/tutorial/llms.txt`. It keeps the existing **Components first steps** name so published links do not break. For the whole product, use `/components/llms-full.txt`.
+
+The postbuild step also compacts the `llms-full.txt` exports: outside fenced code it removes `[Section titled “…”](#…)` lines under headings and collapses Markdown table padding (`compactFullText` in `scripts/llm-bulk.mjs`). These downloads use absolute links for root-relative Markdown destinations. The per-area sets and Markdown mirrors are not compacted.
 
 The build prints the platform and emitted family export sizes and emits a `::warning` annotation when any `llms-small.txt` exceeds 400,000 bytes, any `llms-full.txt` exceeds 19,000,000 bytes or any `llms-quick.txt` exceeds 15,000 bytes, including product and family downloads (`SIZE_WARNINGS` and `llmBudget` in `scripts/llm-bulk.mjs`). The warning alone does not fail the build; budget enforcement can fail it as described below. Trim or split an area before raising a threshold.
 

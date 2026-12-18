@@ -7,6 +7,7 @@
 // summary rather than a second copy of the full text. Full exports are also
 // compacted (see compactFullText) so they stay under the same size budget.
 import { deriveDescription, shortenDescription } from './page-metadata.mjs';
+import { parseMarkdownCode } from './markdown-code-ranges.mjs';
 
 /** Separates pages inside the plugin's exports so they can be filtered afterwards. */
 export const PAGE_MARKER = '<!--cratis-llms-page-->';
@@ -95,6 +96,18 @@ export function compactFullText(content) {
         out.push(line);
     }
     return out.join('\n');
+}
+
+const rootRelativeDestination = /(?<!\\)(\]\(\s*<?|^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<?)\/(?!\/)/gm;
+
+/** Downloads are read outside the site; root-relative Markdown destinations need an origin. */
+export function absoluteFullTextLinks(body, url) {
+    if (body.search(rootRelativeDestination) < 0) return body;
+    const origin = new URL(url).origin;
+    const { ranges, inlineRanges } = parseMarkdownCode(body, 'llms-full.txt', 'postbuild');
+    const code = [...ranges, ...inlineRanges];
+    return body.replace(rootRelativeDestination, (match, prefix, offset) =>
+        code.some(([start, end]) => offset >= start && offset < end) ? match : `${prefix}${origin}/`);
 }
 
 export function pageSummary(frontmatter, body, file) {
