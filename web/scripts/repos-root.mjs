@@ -18,6 +18,20 @@ export function samplesRootFor(webRoot, env = process.env) {
         : path.join(reposRootFor(webRoot, env), 'Samples');
 }
 
+/** Resolve the Cratis/AI checkout that supplies the quick-card examples. */
+export function aiRootFor(webRoot, env = process.env) {
+    return env.CRATIS_AI_ROOT
+        ? path.resolve(env.CRATIS_AI_ROOT)
+        : path.join(reposRootFor(webRoot, env), 'AI');
+}
+
+/** Resolve the Templates checkout that supplies the local services of the application quick card. */
+export function templatesRootFor(webRoot, env = process.env) {
+    return env.CRATIS_TEMPLATES_ROOT
+        ? path.resolve(env.CRATIS_TEMPLATES_ROOT)
+        : path.join(reposRootFor(webRoot, env), 'Templates');
+}
+
 /** Find the catalog in an explicit checkout, a sibling checkout, or the Documentation submodule. */
 export async function samplesCatalogFor(webRoot, env = process.env) {
     const candidates = [

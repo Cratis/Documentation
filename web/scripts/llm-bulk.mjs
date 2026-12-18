@@ -7,6 +7,7 @@
 // summary rather than a second copy of the full text. Full exports are also
 // compacted (see compactFullText) so they stay under the same size budget.
 import { deriveDescription, shortenDescription } from './page-metadata.mjs';
+import { parseMarkdownCode } from './markdown-code-ranges.mjs';
 
 /** Separates pages inside the plugin's exports so they can be filtered afterwards. */
 export const PAGE_MARKER = '<!--cratis-llms-page-->';
@@ -19,6 +20,7 @@ export const PAGE_SEPARATOR = `\n\n${PAGE_MARKER}\n\n`;
 export const SIZE_WARNINGS = [
     { route: '/llms-small.txt', bytes: 400_000 },
     { route: '/llms-full.txt', bytes: 19_000_000 },
+    { route: '/llms-quick.txt', bytes: 15_000 },
 ];
 
 // Only the weekly release digests and pages literally named changelog; docs about the release
@@ -96,6 +98,18 @@ export function compactFullText(content) {
     return out.join('\n');
 }
 
+const rootRelativeDestination = /(?<!\\)(\]\(\s*<?|^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<?)\/(?!\/)/gm;
+
+/** Downloads are read outside the site; root-relative Markdown destinations need an origin. */
+export function absoluteFullTextLinks(body, url) {
+    if (body.search(rootRelativeDestination) < 0) return body;
+    const origin = new URL(url).origin;
+    const { ranges, inlineRanges } = parseMarkdownCode(body, 'llms-full.txt', 'postbuild');
+    const code = [...ranges, ...inlineRanges];
+    return body.replace(rootRelativeDestination, (match, prefix, offset) =>
+        code.some(([start, end]) => offset >= start && offset < end) ? match : `${prefix}${origin}/`);
+}
+
 export function pageSummary(frontmatter, body, file) {
     const description = typeof frontmatter?.description === 'string' && frontmatter.description.trim()
         ? shortenDescription(frontmatter.description)
@@ -138,7 +152,7 @@ export function abridgedExport(heading, groups) {
 
 /** Product and family downloads use the same explicit budgets as the site-wide export. */
 export function llmBudget(route) {
-    const name = /^\/(?:[a-z0-9_-]+\/)*llms-(small|full)\.txt$/.exec(route)?.[1];
+    const name = /^\/(?:[a-z0-9_-]+\/)*llms-(small|full|quick)\.txt$/.exec(route)?.[1];
     return name ? SIZE_WARNINGS.find(item => item.route === `/llms-${name}.txt`).bytes : undefined;
 }
 

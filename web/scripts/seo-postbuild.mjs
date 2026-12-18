@@ -102,7 +102,7 @@ export async function checkLlmBudgets(dist, { enforce = process.env.LLM_BUDGET_E
         for (const entry of entries) {
             const file = path.join(directory, entry.name);
             if (entry.isDirectory()) await collect(file);
-            else if (entry.isFile() && /^llms-(small|full)\.txt$/.test(entry.name)) {
+            else if (entry.isFile() && /^llms-(small|full|quick)\.txt$/.test(entry.name)) {
                 sizes.set(`/${path.relative(dist, file).replace(/\\/g, '/')}`, (await fs.stat(file)).size);
             }
         }
