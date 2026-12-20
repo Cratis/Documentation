@@ -83,7 +83,7 @@ test('adding a checkout should automatically extend the fingerprint and reject t
 
 test('unsupported checkout syntax should fail rather than omit a source', () => {
     assert.throws(() => checkoutSources(workflow.replace('repository: Cratis/Samples', 'repository: ${{ vars.SAMPLES }}'), 'Cratis/Documentation'), /Unsupported checkout source/);
-    const quotedCheckout = workflow.replace('      - name: Checkout Documentation\n        uses: actions/checkout@v4', "      - name: Checkout Documentation\n        uses: 'actions/checkout@v4'");
+    const quotedCheckout = workflow.replace(/(      - name: Checkout Documentation\n        uses: )actions\/checkout@[^\n]*/, "$1'actions/checkout@v4'");
     assert.throws(() => checkoutSources(quotedCheckout, 'Cratis/Documentation'), /Unsupported checkout syntax/);
     assert.throws(() => checkoutSources(workflow.replace('          ref: main\n', ''), 'Cratis/Documentation'), /Unsupported checkout source/);
 });

@@ -69,7 +69,7 @@ jobs:
     outputs:
       build: ${{ steps.sources.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Probe documentation sources
@@ -90,7 +90,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout Documentation
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           path: Documentation
@@ -99,7 +99,7 @@ jobs:
           filter: blob:none
 
       - name: Checkout Samples
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Samples
           ref: main
@@ -111,7 +111,7 @@ jobs:
           path: Samples
 
       - name: Checkout Chronicle
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle
           ref: ${{ env.DOCS_REF }}
@@ -123,7 +123,7 @@ jobs:
           path: Chronicle
 
       - name: Checkout Chronicle.Kotlin client docs
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle.Kotlin
           ref: main
@@ -135,7 +135,7 @@ jobs:
           path: Chronicle.Kotlin
 
       - name: Checkout Chronicle.Elixir client docs
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle.Elixir
           ref: main
@@ -147,7 +147,7 @@ jobs:
           path: Chronicle.Elixir
 
       - name: Checkout Chronicle.Python client docs
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle.Python
           ref: main
@@ -159,7 +159,7 @@ jobs:
           path: Chronicle.Python
 
       - name: Checkout Chronicle.TypeScript client docs
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle.TypeScript
           ref: main
@@ -171,7 +171,7 @@ jobs:
           path: Chronicle.TypeScript
 
       - name: Checkout Chronicle.Mcp
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle.Mcp
           ref: main
@@ -183,7 +183,7 @@ jobs:
           path: Chronicle.Mcp
 
       - name: Checkout Arc
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Arc
           ref: ${{ env.DOCS_REF }}
@@ -195,7 +195,7 @@ jobs:
           path: Arc
 
       - name: Checkout Arc.Kotlin
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Arc.Kotlin
           ref: ${{ env.DOCS_REF }}
@@ -207,7 +207,7 @@ jobs:
           path: Arc.Kotlin
 
       - name: Checkout Arc.TypeScript
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Arc.TypeScript
           ref: main
@@ -219,7 +219,7 @@ jobs:
           path: Arc.TypeScript
 
       - name: Checkout Arc.Elixir
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Arc.Elixir
           ref: main
@@ -231,7 +231,7 @@ jobs:
           path: Arc.Elixir
 
       - name: Checkout Arc.Python
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Arc.Python
           ref: main
@@ -243,7 +243,7 @@ jobs:
           path: Arc.Python
 
       - name: Checkout Components
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Components
           ref: ${{ env.DOCS_REF }}
@@ -255,7 +255,7 @@ jobs:
           path: Components
 
       - name: Checkout Choreography
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Choreography
           ref: main
@@ -264,7 +264,7 @@ jobs:
           path: Choreography
 
       - name: Checkout AuthProxy
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/AuthProxy
           ref: ${{ env.DOCS_REF }}
@@ -276,7 +276,7 @@ jobs:
           path: AuthProxy
 
       - name: Checkout Identity
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Identity
           ref: ${{ env.DOCS_REF }}
@@ -288,7 +288,7 @@ jobs:
           path: Identity
 
       - name: Checkout Showrunner
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Showrunner
           ref: ${{ env.DOCS_REF }}
@@ -297,7 +297,7 @@ jobs:
           path: Showrunner
 
       - name: Checkout Fundamentals
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Fundamentals
           ref: ${{ env.DOCS_REF }}
@@ -311,7 +311,7 @@ jobs:
       # Fundamentals.Go, Chronicle.Go and Arc.Go publish from main
       # only (no docs-overhaul branch); read-only checkouts.
       - name: Checkout Fundamentals.Go
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Fundamentals.Go
           ref: main
@@ -323,7 +323,7 @@ jobs:
           path: Fundamentals.Go
 
       - name: Checkout Chronicle.Go
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Chronicle.Go
           ref: main
@@ -335,7 +335,7 @@ jobs:
           path: Chronicle.Go
 
       - name: Checkout Arc.Go
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Arc.Go
           ref: main
@@ -347,7 +347,7 @@ jobs:
           path: Arc.Go
 
       - name: Checkout cli
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/cli
           ref: ${{ env.DOCS_REF }}
@@ -359,7 +359,7 @@ jobs:
           path: cli
 
       - name: Checkout Templates
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Templates
           ref: ${{ env.DOCS_REF }}
@@ -371,7 +371,7 @@ jobs:
           path: Templates
 
       - name: Checkout AI (quick-card sources)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/AI
           ref: main
@@ -383,7 +383,7 @@ jobs:
           path: AI
 
       - name: Checkout .github (Contributing)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/.github
           ref: ${{ env.DOCS_REF }}
@@ -395,7 +395,7 @@ jobs:
           path: .github
 
       - name: Checkout Architecture
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Architecture
           ref: main
@@ -407,7 +407,7 @@ jobs:
           path: Architecture
 
       - name: Checkout Screenplay
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Screenplay
           ref: main
@@ -419,7 +419,7 @@ jobs:
           path: Screenplay
 
       - name: Checkout Stage
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Stage
           ref: main
@@ -431,7 +431,7 @@ jobs:
           path: Stage
 
       - name: Checkout Screenplay.Generation
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Screenplay.Generation
           ref: main
@@ -443,7 +443,7 @@ jobs:
           path: Screenplay.Generation
 
       - name: Checkout Screenplay.CritterStack
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Screenplay.CritterStack
           ref: main
@@ -455,7 +455,7 @@ jobs:
           path: Screenplay.CritterStack
 
       - name: Checkout Prologue
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Prologue
           ref: main
@@ -467,7 +467,7 @@ jobs:
           path: Prologue
 
       - name: Checkout Prompter
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Prompter
           ref: main
@@ -479,7 +479,7 @@ jobs:
           path: Prompter
 
       - name: Checkout Eventmodelers-Build-Kit-CSharp
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Eventmodelers-Build-Kit-CSharp
           ref: main
@@ -491,7 +491,7 @@ jobs:
           path: Eventmodelers-Build-Kit-CSharp
 
       - name: Checkout Eventmodelers-Build-Kit-Kotlin
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Eventmodelers-Build-Kit-Kotlin
           ref: main
@@ -503,7 +503,7 @@ jobs:
           path: Eventmodelers-Build-Kit-Kotlin
 
       - name: Checkout Eventmodelers-Build-Kit-Java
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Cratis/Eventmodelers-Build-Kit-Java
           ref: main
@@ -555,7 +555,7 @@ jobs:
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 23   # Components (Storybook build) requires node >=23
 
@@ -598,14 +598,14 @@ jobs:
       # variant-docs snippet validators, so they are skipped when the checks do not run.
       - name: Setup JDK
         if: steps.plan.outputs.checks == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           java-version: '17'
           distribution: 'temurin'
 
       - name: Setup Gradle
         if: steps.plan.outputs.checks == 'true'
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
         with:
           gradle-version: '8.13'
 
@@ -690,7 +690,7 @@ jobs:
       # never moves to a lower patch than the one requested). Install exactly what each
       # checked-out repository asks for instead of hard-coding a version.
       - name: Setup .NET (runtime and DocFX, plus current 11.0 patch)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           # .NET 10 stays for the DocFX runtime and multi-targeted API libraries.
           dotnet-version: |
@@ -700,21 +700,21 @@ jobs:
       - name: Setup .NET SDK pinned by Chronicle
         # Skipped when the repository stops pinning its SDK; the default SDKs above are used instead.
         if: hashFiles('Chronicle/global.json') != ''
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: Chronicle/global.json
 
       - name: Setup .NET SDK pinned by Arc
         # Skipped when the repository stops pinning its SDK; the default SDKs above are used instead.
         if: hashFiles('Arc/global.json') != ''
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: Arc/global.json
 
       - name: Setup .NET SDK pinned by Fundamentals
         # Skipped when the repository stops pinning its SDK; the default SDKs above are used instead.
         if: hashFiles('Fundamentals/global.json') != ''
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: Fundamentals/global.json
 
@@ -877,9 +877,10 @@ jobs:
         run: node Documentation/.github/scripts/docs-source-fingerprint.mjs --record
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: Documentation/web/dist
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -897,4 +898,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
