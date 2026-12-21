@@ -42,21 +42,21 @@ The tabs below cover **TypeScript, Elixir, and C#**, using existing examples fro
 
 The first fact records a book's title and ISBN:
 
-<ChronicleClientTabs snippet="tutorial/first-event/book-added" variants="typescript,elixir,csharp" />
+<ChronicleClientTabs snippet="tutorial/first-event/book-added" />
 
 Borrowing records the member's name. Returning needs no payload: the book's event source id tells Chronicle which book came back.
 
-<ChronicleClientTabs snippet="tutorial/read-model/a-events" variants="typescript,elixir,csharp" />
+<ChronicleClientTabs snippet="tutorial/read-model/a-events" />
 
 The read model describes the answer you want to query. Its projection maps the title and ISBN from the first fact, sets the loan flag when the book is borrowed, and clears that flag when it is returned. The book id connects all three facts to the same model instance.
 
-<ChronicleClientTabs snippet="tutorial/read-model/book" variants="typescript,elixir,csharp" />
+<ChronicleClientTabs snippet="tutorial/read-model/book" />
 
 ### Append a fact with the book id
 
 Keep the id returned by this example. It is the event source id for later facts about this book, not a new id for each event.
 
-<ChronicleClientTabs snippet="tutorial/first-event/append" variants="typescript,elixir,csharp" />
+<ChronicleClientTabs snippet="tutorial/first-event/append" />
 
 ### Distinguish append success from projection readiness
 
@@ -64,7 +64,7 @@ The append above records the book; it does not wait for its read model. When the
 
 The following separate example shows the completion API with a generic event. Use this waiting pattern at the book append, rather than treating the append-only example as ready to read. In TypeScript, also check `appendResult.isSuccess` before calling `waitForCompletion`; that excerpt shows the completion check but omits the append-success check. Elixir combines append and wait in one call and returns either a completion result or an error.
 
-<ChronicleClientTabs snippet="events/observing-appends/wait-for-completion-append" variants="typescript,elixir,csharp" />
+<ChronicleClientTabs snippet="events/observing-appends/wait-for-completion-append" />
 
 Do not continue to the read when append or completion fails. [Waiting for observer completion](/chronicle/events/observing-appends/#waiting-for-observer-completion-after-append) explains timeouts and client differences: TypeScript and Elixir waits can include unrelated observers, so filtered observers can hold up a wait.
 
@@ -72,7 +72,7 @@ Do not continue to the read when append or completion fails. [Waiting for observ
 
 Once processing completes, query the read model. This query returns only books on loan: a newly added book is not in that result yet. The C# excerpt queries the MongoDB sink directly and needs the tutorial's [MongoDB client setup](/chronicle/get-started/console/#configure-the-mongodb-client); TypeScript and Elixir read through the Chronicle client and filter the returned models.
 
-<ChronicleClientTabs snippet="tutorial/read-model/query" variants="typescript,elixir,csharp" />
+<ChronicleClientTabs snippet="tutorial/read-model/query" />
 
 Now follow the [read-model chapter](/chronicle/tutorial/read-model/): append the borrowing fact with the same book id and a member's name, wait for successful processing, and query again. The book is now on loan and appears in the result. Append the return fact with that id, wait again, and it leaves the on-loan result. The book remains in the catalog; the query filters it out because the projection cleared its loan flag. The recorded history still explains both changes.
 
