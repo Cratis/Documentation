@@ -54,27 +54,27 @@ Chronicle's [choose a read-model style](/chronicle/projections/choosing-a-read-m
 
 A library tracks whether each book is on the shelf or on loan. Three events carry the story:
 
-<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/events" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/events" />
 
 The screen needs a small read model: the title, whether the book is on loan and who has it. In a model-bound projection, the read model describes how events fill it:
 
-<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/model-bound" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/model-bound" />
 
 The registered Chronicle client discovers the model-bound definition, so this form needs no separate projection class. The registration event fills the title and ISBN. Borrowing sets the borrowed flag and member name; returning clears both. In C#, `[ClearWith<BookReturned>]` expresses clearing the member name; the JVM examples use their mapping annotations.
 
 A separate projection class can express the same mapping. AutoMap fills matching title and ISBN properties, while the fluent definition explicitly maps the borrowed flag and member name:
 
-<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/fluent-projection" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/fluent-projection" />
 
 Use one style per read model, not both definitions together. These excerpts assume a registered Chronicle client; [Get started with Chronicle](/chronicle/get-started/) covers the host setup.
 
 When you want to fold state with ordinary code, a reducer receives the event, the current state and the event context, and returns the new state. A running balance is a good fit:
 
-<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/reducer" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/reducer" />
 
 To read the book-status result, ask for its instance by key. With materialization enabled, this retrieves the stored view, which may not yet include the latest append:
 
-<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/get-instance" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/projections-and-read-models/get-instance" />
 
 In an Arc .NET application, the same read model carries a `[ReadModel]` attribute and a static query method, and the frontend gets a typed proxy. See [read models in Arc with Chronicle](/arc/backend/csharp/chronicle/read-models/).
 
