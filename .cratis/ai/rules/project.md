@@ -1,3 +1,5 @@
+First, read the shared rules at `.cratis/ai/rules/general.md` from the repository root.
+
 # Documentation — project context
 
 The source of https://cratis.io — the Cratis documentation website (Astro +

@@ -83,7 +83,7 @@ test('adding a checkout should automatically extend the fingerprint and reject t
 
 test('unsupported checkout syntax should fail rather than omit a source', () => {
     assert.throws(() => checkoutSources(workflow.replace('repository: Cratis/Samples', 'repository: ${{ vars.SAMPLES }}'), 'Cratis/Documentation'), /Unsupported checkout source/);
-    const quotedCheckout = workflow.replace('      - name: Checkout Documentation\n        uses: actions/checkout@v4', "      - name: Checkout Documentation\n        uses: 'actions/checkout@v4'");
+    const quotedCheckout = workflow.replace(/(      - name: Checkout Documentation\n        uses: )actions\/checkout@[^\n]*/, "$1'actions/checkout@v4'");
     assert.throws(() => checkoutSources(quotedCheckout, 'Cratis/Documentation'), /Unsupported checkout syntax/);
     assert.throws(() => checkoutSources(workflow.replace('          ref: main\n', ''), 'Cratis/Documentation'), /Unsupported checkout source/);
 });
@@ -117,11 +117,14 @@ test('event matrix should keep immediate validation and probe dispatches and hou
         ['schedule', '41 * * * *', 'true', true, true, true],
         ['schedule', '41 * * * *', 'false', false, false, true],
         ['schedule', '41 * * * *', undefined, false, false, true],
+        // A probe job that fails must not skip the rebuild silently (fail open).
+        ['repository_dispatch', undefined, undefined, true, true, true, 'failure'],
+        ['schedule', '41 * * * *', undefined, true, true, true, 'failure'],
     ];
-    for (const [eventName, schedule, changed, build, deploy, runProbe] of cases) {
+    for (const [eventName, schedule, changed, build, deploy, runProbe, probeResult = 'success'] of cases) {
         const context = {
             github: { event_name: eventName, event: { schedule }, ref_name: 'main' },
-            needs: { probe: { outputs: { build: changed } }, build: { result: build ? 'success' : 'skipped' } },
+            needs: { probe: { result: probeResult, outputs: { build: changed } }, build: { result: build ? 'success' : 'skipped' } },
         };
         assert.equal(jobCondition('probe', context), runProbe, `${eventName}/${schedule}: probe`);
         assert.equal(jobCondition('build', context), build, `${eventName}/${schedule}: build`);
