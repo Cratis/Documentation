@@ -170,18 +170,6 @@ jobs:
           filter: blob:none
           path: Chronicle.TypeScript
 
-      - name: Checkout Chronicle.Python client docs
-        uses: actions/checkout@v4
-        with:
-          repository: Cratis/Chronicle.Python
-          ref: main
-          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
-          persist-credentials: false
-          # Full commit history without file contents, so `git log -- <file>` can date synced pages.
-          fetch-depth: 0
-          filter: blob:none
-          path: Chronicle.Python
-
       - name: Checkout Chronicle.Mcp
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -229,18 +217,6 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           path: Arc.TypeScript
-
-      - name: Checkout Arc.Python
-        uses: actions/checkout@v4
-        with:
-          repository: Cratis/Arc.Python
-          ref: main
-          token: ${{ github.event_name == 'pull_request' && github.token || secrets.DOCS_CHECKOUT_TOKEN || github.token }}
-          persist-credentials: false
-          # Full commit history without file contents, so `git log -- <file>` can date synced pages.
-          fetch-depth: 0
-          filter: blob:none
-          path: Arc.Python
 
       - name: Checkout Arc.Elixir
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
