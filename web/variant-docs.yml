@@ -65,6 +65,8 @@ products:
             aliases: [ts, tsx]
           - name: python
             aliases: [py]
+          - name: go
+            aliases: [golang]
 
         sharedTopics:
           - label: Get started
@@ -213,6 +215,24 @@ products:
                 - ../Chronicle.Python/Documentation
             # No validator here: it imports the installed client, and the Chronicle.Python
             # repository runs it against its own checkout in its own CI.
+
+          go:
+            label: Go
+            snippets:
+              paths:
+                - ../../Chronicle.Go/Documentation/client-snippets
+                - ../Chronicle.Go/Documentation/client-snippets
+              legacyBaseline: 0
+            # No publicDocs mount: the Go client's own pages already publish under /chronicle/go/.
+            validator:
+              cwd:
+                - ../../Chronicle.Go
+                - ../Chronicle.Go
+              command: python3
+              args:
+                - Documentation/validate-client-snippets.py
+              blockedOutput:
+                - "could not run: the go toolchain is not installed"
 
     publicDocsAudit:
       sharedTopicPatterns:
