@@ -34,6 +34,7 @@ function sourceUrl(action, sourcePath, reposRoot, docRepoRoot) {
         ['Arc', process.env.CRATIS_REPO_ARC],
         ['Arc.Kotlin', process.env.CRATIS_REPO_ARC_KOTLIN],
         ['Arc.TypeScript', process.env.CRATIS_REPO_ARC_TYPESCRIPT],
+        ['Arc.Python', process.env.CRATIS_REPO_ARC_PYTHON],
     ];
     const overridden = overrides.flatMap(([checkout, root]) => root
         ? [within(path.resolve(root), resolved)].filter(Boolean).map(segments => [checkout, ...segments])

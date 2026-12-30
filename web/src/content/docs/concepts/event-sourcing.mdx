@@ -33,11 +33,11 @@ For frequently queried or long histories, keeping derived state up to date as ev
 
 Three event types describe opening an account, depositing money and withdrawing it. In the C# example, each is a record marked `[EventType]`; the tabs show the corresponding Kotlin and Java declarations:
 
-<ChronicleClientTabs snippet="site-concepts/event-sourcing/events" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/event-sourcing/events" />
 
 The service appends a withdrawal to Chronicle's event log through `IEventLog`. The event source id identifies which account the event belongs to:
 
-<ChronicleClientTabs snippet="site-concepts/event-sourcing/account-service" variants="csharp,kotlin,java" />
+<ChronicleClientTabs snippet="site-concepts/event-sourcing/account-service" />
 
 This excerpt shows the append call and result check, not a complete withdrawal workflow. It neither checks available funds nor configures a guard against concurrent withdrawals. It also assumes the Chronicle client is registered in your host; [Get started with Chronicle](/chronicle/get-started/) covers setup.
 
