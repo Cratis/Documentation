@@ -16,12 +16,13 @@ const backend = [
     ['register-author', 'Authors/RegisterAuthor.cs', 'register-author'],
     ['author-read-model', 'Authors/Author.cs', 'author-read-model'],
 ];
-// Kotlin, Java and TypeScript snippets are compiled by their owning repositories; here they must
+// Kotlin, Java, TypeScript and Python snippets are compiled by their owning repositories; here they must
 // exist with exactly one fence each, so a missing file fails instead of silently dropping a tab.
 const otherBackends = [
     ['Arc.Kotlin', 'client-snippets', 'kotlin'],
     ['Arc.Kotlin', 'client-snippets-java', 'java'],
     ['Arc.TypeScript', 'client-snippets', 'typescript'],
+    ['Arc.Python', 'client-snippets', 'python'],
 ];
 const frontend = [
     ['Authors/AddAuthor.tsx', 'add-author'],
@@ -87,12 +88,14 @@ export async function checkCapstoneSnippets({
     arcRoot,
     arcKotlinRoot,
     arcTypeScriptRoot,
+    arcPythonRoot,
 } = {}) {
     const root = samplesRoot ?? path.dirname(await samplesCatalogFor(webRoot));
     const arc = arcRoot ?? resolveRepoCandidate(webRoot, '../../Arc');
     const repositories = {
         'Arc.Kotlin': arcKotlinRoot ?? resolveRepoCandidate(webRoot, '../../Arc.Kotlin'),
         'Arc.TypeScript': arcTypeScriptRoot ?? resolveRepoCandidate(webRoot, '../../Arc.TypeScript'),
+        'Arc.Python': arcPythonRoot ?? resolveRepoCandidate(webRoot, '../../Arc.Python'),
     };
     const page = pageSource ?? await readFile(pagePath, 'utf8');
     const tabs = [...page.matchAll(/^<ArcBackendTabs snippet="capstone\/([^"]+)" \/>$/gm)].map(match => match[1]);
